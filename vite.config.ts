@@ -54,8 +54,10 @@ function docsPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), docsPlugin()],
+  // Production: nginx proxies cms.apleixatechnologies.com to this preview server
   preview: {
-    host: true,                                  // listen on all interfaces
+    host: '127.0.0.1',
+    port: 3030,
     allowedHosts: ['cms.apleixatechnologies.com'],
   },
 })
