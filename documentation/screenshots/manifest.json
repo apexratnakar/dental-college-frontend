@@ -1,0 +1,725 @@
+{
+  "manifest": [
+    {
+      "file": "authentication__login.png",
+      "module": "authentication",
+      "caption": "Login screen",
+      "path": "/login"
+    },
+    {
+      "file": "authentication__login-validation.png",
+      "module": "authentication",
+      "caption": "Login form validation messages",
+      "path": "/login"
+    },
+    {
+      "file": "authentication__forgot-password.png",
+      "module": "authentication",
+      "caption": "Forgot password screen",
+      "path": "/forgot-password"
+    },
+    {
+      "file": "dashboard__admin-dashboard.png",
+      "module": "dashboard",
+      "caption": "Administrator dashboard with sidebar navigation",
+      "path": "/dashboard"
+    },
+    {
+      "file": "administration__user-management.png",
+      "module": "administration",
+      "caption": "User Management (/users)",
+      "path": "/users"
+    },
+    {
+      "file": "administration__user-management-form.png",
+      "module": "administration",
+      "caption": "User Management — \"Add User\" form",
+      "path": "/users"
+    },
+    {
+      "file": "administration__roles-permissions.png",
+      "module": "administration",
+      "caption": "Roles & Permissions (/roles)",
+      "path": "/roles"
+    },
+    {
+      "file": "administration__audit-logs.png",
+      "module": "administration",
+      "caption": "Audit Logs (/audit-logs)",
+      "path": "/audit-logs"
+    },
+    {
+      "file": "administration__organization-settings.png",
+      "module": "administration",
+      "caption": "Organization Settings (/settings/organization)",
+      "path": "/settings/organization"
+    },
+    {
+      "file": "academic__academic-sessions.png",
+      "module": "academic",
+      "caption": "Academic Sessions (/academic/sessions)",
+      "path": "/academic/sessions"
+    },
+    {
+      "file": "academic__academic-sessions-form.png",
+      "module": "academic",
+      "caption": "Academic Sessions — \"New Session\" form",
+      "path": "/academic/sessions"
+    },
+    {
+      "file": "academic__courses.png",
+      "module": "academic",
+      "caption": "Courses (/academic/courses)",
+      "path": "/academic/courses"
+    },
+    {
+      "file": "academic__courses-form.png",
+      "module": "academic",
+      "caption": "Courses — \"New Course\" form",
+      "path": "/academic/courses"
+    },
+    {
+      "file": "academic__sections.png",
+      "module": "academic",
+      "caption": "Sections (/academic/sections)",
+      "path": "/academic/sections"
+    },
+    {
+      "file": "academic__sections-form.png",
+      "module": "academic",
+      "caption": "Sections — \"New Section\" form",
+      "path": "/academic/sections"
+    },
+    {
+      "file": "academic__subjects.png",
+      "module": "academic",
+      "caption": "Subjects (/academic/subjects)",
+      "path": "/academic/subjects"
+    },
+    {
+      "file": "academic__subjects-form.png",
+      "module": "academic",
+      "caption": "Subjects — \"New Subject\" form",
+      "path": "/academic/subjects"
+    },
+    {
+      "file": "faculty-students__faculty.png",
+      "module": "faculty-students",
+      "caption": "Faculty (/faculty)",
+      "path": "/faculty"
+    },
+    {
+      "file": "faculty-students__faculty-form.png",
+      "module": "faculty-students",
+      "caption": "Faculty — \"Add Faculty\" form",
+      "path": "/faculty"
+    },
+    {
+      "file": "faculty-students__students.png",
+      "module": "faculty-students",
+      "caption": "Students (/students)",
+      "path": "/students"
+    },
+    {
+      "file": "admissions__admissions.png",
+      "module": "admissions",
+      "caption": "Admissions (/admissions)",
+      "path": "/admissions"
+    },
+    {
+      "file": "admissions__admissions-form.png",
+      "module": "admissions",
+      "caption": "Admissions — \"New Application\" form",
+      "path": "/admissions"
+    },
+    {
+      "file": "admissions__admissions-detail.png",
+      "module": "admissions",
+      "caption": "Admissions — detail view",
+      "path": "/admissions/1"
+    },
+    {
+      "file": "examinations__examinations.png",
+      "module": "examinations",
+      "caption": "Examinations (/examinations)",
+      "path": "/examinations"
+    },
+    {
+      "file": "examinations__examinations-form.png",
+      "module": "examinations",
+      "caption": "Examinations — \"New Exam\" form",
+      "path": "/examinations"
+    },
+    {
+      "file": "examinations__examinations-detail.png",
+      "module": "examinations",
+      "caption": "Examinations — detail view",
+      "path": "/examinations/6"
+    },
+    {
+      "file": "attendance__attendance.png",
+      "module": "attendance",
+      "caption": "Attendance (/attendance)",
+      "path": "/attendance"
+    },
+    {
+      "file": "attendance__attendance-form.png",
+      "module": "attendance",
+      "caption": "Attendance — \"New Session\" form",
+      "path": "/attendance"
+    },
+    {
+      "file": "attendance__attendance-detail.png",
+      "module": "attendance",
+      "caption": "Attendance — detail view",
+      "path": "/attendance/7"
+    },
+    {
+      "file": "attendance__attendance-report.png",
+      "module": "attendance",
+      "caption": "Attendance Report (/attendance/report)",
+      "path": "/attendance/report"
+    },
+    {
+      "file": "timetable__timetable.png",
+      "module": "timetable",
+      "caption": "Timetable (/timetable)",
+      "path": "/timetable"
+    },
+    {
+      "file": "timetable__rooms-labs.png",
+      "module": "timetable",
+      "caption": "Rooms & Labs (/timetable/rooms)",
+      "path": "/timetable/rooms"
+    },
+    {
+      "file": "timetable__rooms-labs-form.png",
+      "module": "timetable",
+      "caption": "Rooms & Labs — \"Add Room\" form",
+      "path": "/timetable/rooms"
+    },
+    {
+      "file": "timetable__time-slot-master.png",
+      "module": "timetable",
+      "caption": "Time Slot Master (/timetable/timeslots)",
+      "path": "/timetable/timeslots"
+    },
+    {
+      "file": "timetable__time-slot-master-form.png",
+      "module": "timetable",
+      "caption": "Time Slot Master — \"Add Slot\" form",
+      "path": "/timetable/timeslots"
+    },
+    {
+      "file": "timetable__subject-allocation.png",
+      "module": "timetable",
+      "caption": "Subject Allocation (/timetable/allocations)",
+      "path": "/timetable/allocations"
+    },
+    {
+      "file": "timetable__subject-allocation-form.png",
+      "module": "timetable",
+      "caption": "Subject Allocation — \"Assign Faculty\" form",
+      "path": "/timetable/allocations"
+    },
+    {
+      "file": "timetable__faculty-timetable.png",
+      "module": "timetable",
+      "caption": "Faculty Timetable (/timetable/faculty-view)",
+      "path": "/timetable/faculty-view"
+    },
+    {
+      "file": "timetable__room-timetable.png",
+      "module": "timetable",
+      "caption": "Room Timetable (/timetable/room-view)",
+      "path": "/timetable/room-view"
+    },
+    {
+      "file": "library__library.png",
+      "module": "library",
+      "caption": "Library (/library)",
+      "path": "/library"
+    },
+    {
+      "file": "library__library-books.png",
+      "module": "library",
+      "caption": "Library — Books (/library/books)",
+      "path": "/library/books"
+    },
+    {
+      "file": "library__library-books-form.png",
+      "module": "library",
+      "caption": "Library — Books — \"Add Book\" form",
+      "path": "/library/books"
+    },
+    {
+      "file": "library__library-issues.png",
+      "module": "library",
+      "caption": "Library — Issues (/library/issues)",
+      "path": "/library/issues"
+    },
+    {
+      "file": "library__library-members.png",
+      "module": "library",
+      "caption": "Library Members (/library/members)",
+      "path": "/library/members"
+    },
+    {
+      "file": "library__library-members-form.png",
+      "module": "library",
+      "caption": "Library Members — \"New Member\" form",
+      "path": "/library/members"
+    },
+    {
+      "file": "library__library-fines.png",
+      "module": "library",
+      "caption": "Library Fines (/library/fines)",
+      "path": "/library/fines"
+    },
+    {
+      "file": "library__library-fines-form.png",
+      "module": "library",
+      "caption": "Library Fines — \"Add Rule\" form",
+      "path": "/library/fines"
+    },
+    {
+      "file": "library__reservations.png",
+      "module": "library",
+      "caption": "Reservations (/library/reservations)",
+      "path": "/library/reservations"
+    },
+    {
+      "file": "library__reservations-form.png",
+      "module": "library",
+      "caption": "Reservations — \"New Reservation\" form",
+      "path": "/library/reservations"
+    },
+    {
+      "file": "library__barcode-labels.png",
+      "module": "library",
+      "caption": "Barcode Labels (/library/barcodes)",
+      "path": "/library/barcodes"
+    },
+    {
+      "file": "hostel__hostel-management.png",
+      "module": "hostel",
+      "caption": "Hostel Management (/hostel)",
+      "path": "/hostel"
+    },
+    {
+      "file": "hostel__hostel-management-form.png",
+      "module": "hostel",
+      "caption": "Hostel Management — \"Add hostel\" form",
+      "path": "/hostel"
+    },
+    {
+      "file": "hostel__hostel-management-detail.png",
+      "module": "hostel",
+      "caption": "Hostel Management — detail view",
+      "path": "/hostel/2"
+    },
+    {
+      "file": "hostel__hostel-leave-outing.png",
+      "module": "hostel",
+      "caption": "Hostel Leave & Outing (/hostel/leave-requests)",
+      "path": "/hostel/leave-requests"
+    },
+    {
+      "file": "hostel__hostel-visitors.png",
+      "module": "hostel",
+      "caption": "Hostel Visitors (/hostel/visitors)",
+      "path": "/hostel/visitors"
+    },
+    {
+      "file": "hostel__hostel-complaints.png",
+      "module": "hostel",
+      "caption": "Hostel Complaints (/hostel/complaints)",
+      "path": "/hostel/complaints"
+    },
+    {
+      "file": "hostel__hostel-fee-payments.png",
+      "module": "hostel",
+      "caption": "Hostel Fee Payments (/hostel/fee-payments)",
+      "path": "/hostel/fee-payments"
+    },
+    {
+      "file": "hostel__hostel-attendance.png",
+      "module": "hostel",
+      "caption": "Hostel Attendance (/hostel/attendance)",
+      "path": "/hostel/attendance"
+    },
+    {
+      "file": "fee__fee-structures.png",
+      "module": "fee",
+      "caption": "Fee Structures (/fee/structures)",
+      "path": "/fee/structures"
+    },
+    {
+      "file": "fee__fee-structures-form.png",
+      "module": "fee",
+      "caption": "Fee Structures — \"Add Structure\" form",
+      "path": "/fee/structures"
+    },
+    {
+      "file": "fee__fee-payments.png",
+      "module": "fee",
+      "caption": "Fee Payments (/fee/payments)",
+      "path": "/fee/payments"
+    },
+    {
+      "file": "fee__fee-payments-form.png",
+      "module": "fee",
+      "caption": "Fee Payments — \"Record Payment\" form",
+      "path": "/fee/payments"
+    },
+    {
+      "file": "employees__employees.png",
+      "module": "employees",
+      "caption": "Employees (/employees)",
+      "path": "/employees"
+    },
+    {
+      "file": "employees__employees-form.png",
+      "module": "employees",
+      "caption": "Employees — \"Add Employee\" form",
+      "path": "/employees"
+    },
+    {
+      "file": "employees__employees-detail.png",
+      "module": "employees",
+      "caption": "Employees — detail view",
+      "path": "/employees/3"
+    },
+    {
+      "file": "employees__departments.png",
+      "module": "employees",
+      "caption": "Departments (/employees/departments)",
+      "path": "/employees/departments"
+    },
+    {
+      "file": "employees__departments-form.png",
+      "module": "employees",
+      "caption": "Departments — \"Add Department\" form",
+      "path": "/employees/departments"
+    },
+    {
+      "file": "employees__designations.png",
+      "module": "employees",
+      "caption": "Designations (/employees/designations)",
+      "path": "/employees/designations"
+    },
+    {
+      "file": "employees__designations-form.png",
+      "module": "employees",
+      "caption": "Designations — \"Add Designation\" form",
+      "path": "/employees/designations"
+    },
+    {
+      "file": "employees__employee-attendance.png",
+      "module": "employees",
+      "caption": "Employee Attendance (/employees/attendance)",
+      "path": "/employees/attendance"
+    },
+    {
+      "file": "payroll__salary-components.png",
+      "module": "payroll",
+      "caption": "Salary Components (/payroll/components)",
+      "path": "/payroll/components"
+    },
+    {
+      "file": "payroll__salary-components-form.png",
+      "module": "payroll",
+      "caption": "Salary Components — \"Add Component\" form",
+      "path": "/payroll/components"
+    },
+    {
+      "file": "payroll__salary-structures.png",
+      "module": "payroll",
+      "caption": "Salary Structures (/payroll/structures)",
+      "path": "/payroll/structures"
+    },
+    {
+      "file": "payroll__salary-structures-form.png",
+      "module": "payroll",
+      "caption": "Salary Structures — \"Add Structure\" form",
+      "path": "/payroll/structures"
+    },
+    {
+      "file": "payroll__employee-salary-assignments.png",
+      "module": "payroll",
+      "caption": "Employee Salary Assignments (/payroll/salary)",
+      "path": "/payroll/salary"
+    },
+    {
+      "file": "payroll__employee-salary-assignments-form.png",
+      "module": "payroll",
+      "caption": "Employee Salary Assignments — \"Assign Structure\" form",
+      "path": "/payroll/salary"
+    },
+    {
+      "file": "payroll__payroll-management.png",
+      "module": "payroll",
+      "caption": "Payroll Management (/payroll/runs)",
+      "path": "/payroll/runs"
+    },
+    {
+      "file": "payroll__payroll-management-form.png",
+      "module": "payroll",
+      "caption": "Payroll Management — \"Create Period\" form",
+      "path": "/payroll/runs"
+    },
+    {
+      "file": "payroll__pay-slips.png",
+      "module": "payroll",
+      "caption": "Pay Slips (/payroll/payslips)",
+      "path": "/payroll/payslips"
+    },
+    {
+      "file": "payroll__salary-register.png",
+      "module": "payroll",
+      "caption": "Salary Register (/payroll/reports/salary-register)",
+      "path": "/payroll/reports/salary-register"
+    },
+    {
+      "file": "payroll__bank-transfer-statement.png",
+      "module": "payroll",
+      "caption": "Bank Transfer Statement (/payroll/reports/bank-transfer)",
+      "path": "/payroll/reports/bank-transfer"
+    },
+    {
+      "file": "leave-loans-separation__leave-types.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Types (/leave/types)",
+      "path": "/leave/types"
+    },
+    {
+      "file": "leave-loans-separation__leave-types-form.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Types — \"Add Leave Type\" form",
+      "path": "/leave/types"
+    },
+    {
+      "file": "leave-loans-separation__leave-applications.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Applications (/leave/applications)",
+      "path": "/leave/applications"
+    },
+    {
+      "file": "leave-loans-separation__leave-applications-form.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Applications — \"Apply Leave\" form",
+      "path": "/leave/applications"
+    },
+    {
+      "file": "leave-loans-separation__leave-balances.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Balances (/leave/balances)",
+      "path": "/leave/balances"
+    },
+    {
+      "file": "leave-loans-separation__leave-balances-form.png",
+      "module": "leave-loans-separation",
+      "caption": "Leave Balances — \"Allocate Leave\" form",
+      "path": "/leave/balances"
+    },
+    {
+      "file": "leave-loans-separation__loans-advances.png",
+      "module": "leave-loans-separation",
+      "caption": "Loans & Advances (/employees/loans)",
+      "path": "/employees/loans"
+    },
+    {
+      "file": "leave-loans-separation__loans-advances-form.png",
+      "module": "leave-loans-separation",
+      "caption": "Loans & Advances — \"New Loan\" form",
+      "path": "/employees/loans"
+    },
+    {
+      "file": "leave-loans-separation__employee-separation.png",
+      "module": "leave-loans-separation",
+      "caption": "Employee Separation (/employees/separation)",
+      "path": "/employees/separation"
+    },
+    {
+      "file": "leave-loans-separation__employee-separation-form.png",
+      "module": "leave-loans-separation",
+      "caption": "Employee Separation — \"New Resignation\" form",
+      "path": "/employees/separation"
+    },
+    {
+      "file": "store__store-dashboard.png",
+      "module": "store",
+      "caption": "Store Dashboard (/store)",
+      "path": "/store"
+    },
+    {
+      "file": "store__store-categories.png",
+      "module": "store",
+      "caption": "Store Categories (/store/categories)",
+      "path": "/store/categories"
+    },
+    {
+      "file": "store__store-categories-form.png",
+      "module": "store",
+      "caption": "Store Categories — \"Add Category\" form",
+      "path": "/store/categories"
+    },
+    {
+      "file": "store__item-master.png",
+      "module": "store",
+      "caption": "Item Master (/store/items)",
+      "path": "/store/items"
+    },
+    {
+      "file": "store__item-master-form.png",
+      "module": "store",
+      "caption": "Item Master — \"Add Item\" form",
+      "path": "/store/items"
+    },
+    {
+      "file": "store__vendors.png",
+      "module": "store",
+      "caption": "Vendors (/store/vendors)",
+      "path": "/store/vendors"
+    },
+    {
+      "file": "store__vendors-form.png",
+      "module": "store",
+      "caption": "Vendors — \"Add Vendor\" form",
+      "path": "/store/vendors"
+    },
+    {
+      "file": "store__purchase-requests.png",
+      "module": "store",
+      "caption": "Purchase Requests (/store/purchase-requests)",
+      "path": "/store/purchase-requests"
+    },
+    {
+      "file": "store__purchase-requests-form.png",
+      "module": "store",
+      "caption": "Purchase Requests — \"New PR\" form",
+      "path": "/store/purchase-requests"
+    },
+    {
+      "file": "store__purchase-orders.png",
+      "module": "store",
+      "caption": "Purchase Orders (/store/purchase-orders)",
+      "path": "/store/purchase-orders"
+    },
+    {
+      "file": "store__purchase-orders-form.png",
+      "module": "store",
+      "caption": "Purchase Orders — \"New PO\" form",
+      "path": "/store/purchase-orders"
+    },
+    {
+      "file": "store__stock-receipts-grn.png",
+      "module": "store",
+      "caption": "Stock Receipts (GRN) (/store/receipts)",
+      "path": "/store/receipts"
+    },
+    {
+      "file": "store__stock-receipts-grn-form.png",
+      "module": "store",
+      "caption": "Stock Receipts (GRN) — \"New GRN\" form",
+      "path": "/store/receipts"
+    },
+    {
+      "file": "store__stock-issues.png",
+      "module": "store",
+      "caption": "Stock Issues (/store/issues)",
+      "path": "/store/issues"
+    },
+    {
+      "file": "store__stock-issues-form.png",
+      "module": "store",
+      "caption": "Stock Issues — \"New Issue\" form",
+      "path": "/store/issues"
+    },
+    {
+      "file": "store__stock-returns.png",
+      "module": "store",
+      "caption": "Stock Returns (/store/returns)",
+      "path": "/store/returns"
+    },
+    {
+      "file": "store__stock-returns-form.png",
+      "module": "store",
+      "caption": "Stock Returns — \"New Return\" form",
+      "path": "/store/returns"
+    },
+    {
+      "file": "store__stock-transfers.png",
+      "module": "store",
+      "caption": "Stock Transfers (/store/transfers)",
+      "path": "/store/transfers"
+    },
+    {
+      "file": "store__stock-transfers-form.png",
+      "module": "store",
+      "caption": "Stock Transfers — \"New Transfer\" form",
+      "path": "/store/transfers"
+    },
+    {
+      "file": "store__stock-adjustments.png",
+      "module": "store",
+      "caption": "Stock Adjustments (/store/adjustments)",
+      "path": "/store/adjustments"
+    },
+    {
+      "file": "store__stock-adjustments-form.png",
+      "module": "store",
+      "caption": "Stock Adjustments — \"New Adjustment\" form",
+      "path": "/store/adjustments"
+    },
+    {
+      "file": "store__assets.png",
+      "module": "store",
+      "caption": "Assets (/store/assets)",
+      "path": "/store/assets"
+    },
+    {
+      "file": "store__assets-form.png",
+      "module": "store",
+      "caption": "Assets — \"Add Asset\" form",
+      "path": "/store/assets"
+    },
+    {
+      "file": "store__stock-verification.png",
+      "module": "store",
+      "caption": "Stock Verification (/store/verification)",
+      "path": "/store/verification"
+    },
+    {
+      "file": "store__stock-verification-form.png",
+      "module": "store",
+      "caption": "Stock Verification — \"New Verification\" form",
+      "path": "/store/verification"
+    },
+    {
+      "file": "store__stock-ledger.png",
+      "module": "store",
+      "caption": "Stock Ledger (/store/ledger)",
+      "path": "/store/ledger"
+    },
+    {
+      "file": "store__low-stock-alert.png",
+      "module": "store",
+      "caption": "Low Stock Alert (/store/low-stock)",
+      "path": "/store/low-stock"
+    },
+    {
+      "file": "access-control__staff-dashboard.png",
+      "module": "access-control",
+      "caption": "Staff (HOD) dashboard — sidebar shows only permitted modules",
+      "path": "/dashboard"
+    },
+    {
+      "file": "access-control__access-denied.png",
+      "module": "access-control",
+      "caption": "Access denied screen when opening a module without permission",
+      "path": "/users"
+    }
+  ],
+  "problems": []
+}

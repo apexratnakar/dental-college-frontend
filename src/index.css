@@ -85,10 +85,34 @@
 
   .card { border-radius: .75rem; background-color: white; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); border: 1px solid #e2e8f0; }
 
-  .badge { display: inline-flex; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: .75rem; font-weight: 500; }
+  /* Colour variants carry the pill shape too, so `badge-green` works with or without `badge` */
+  .badge, .badge-green, .badge-red, .badge-yellow, .badge-blue, .badge-gray { display: inline-flex; white-space: nowrap; line-height: 1.25rem; align-items: center; border-radius: 9999px; padding: .125rem .625rem; font-size: .75rem; font-weight: 500; }
   .badge-green { background-color: #d1fae5; color: #065f46; }
   .badge-red   { background-color: #fee2e2; color: #991b1b; }
   .badge-yellow { background-color: #fef3c7; color: #92400e; }
   .badge-blue  { background-color: #dbeafe; color: #1e40af; }
   .badge-gray  { background-color: #f1f5f9; color: #475569; }
+}
+
+/*
+ * Modal overlays (`fixed inset-0 z-50 flex items-center justify-center`).
+ * A dialog taller than the window used to be centred and clipped at both ends,
+ * hiding its title, close and Save/Cancel buttons. Now the overlay scrolls:
+ * short dialogs stay centred (auto margins), tall ones start at the top and
+ * scroll so every button can be reached. Unlayered, so it beats the utilities.
+ */
+.fixed.inset-0.z-50.flex.items-center.justify-center {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+}
+.fixed.inset-0.z-50.flex.items-center.justify-center > :not(.absolute) {
+  margin-top: auto;
+  margin-bottom: auto;
+  flex-shrink: 0;
+}
+/* Click-to-close backdrops drawn as a child must keep covering the screen while scrolling */
+.fixed.inset-0.z-50.flex.items-center.justify-center > .absolute.inset-0 {
+  position: fixed;
 }

@@ -8,6 +8,10 @@ const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
 const ACCESS_KEY = 'access_token';
 const REFRESH_KEY = 'refresh_token';
+/** The Super Admin's own session, kept while they are logged in as another user. */
+const ADMIN_SESSION_KEY = 'impersonator_session';
+
+export interface AdminSession { access: string; refresh: string; name: string }
 
 export const tokenStorage = {
   getAccess: () => localStorage.getItem(ACCESS_KEY),
@@ -19,7 +23,17 @@ export const tokenStorage = {
   clear: () => {
     localStorage.removeItem(ACCESS_KEY);
     localStorage.removeItem(REFRESH_KEY);
+    localStorage.removeItem(ADMIN_SESSION_KEY);
   },
+  getAdminSession: (): AdminSession | null => {
+    try {
+      return JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) ?? 'null');
+    } catch {
+      return null;
+    }
+  },
+  setAdminSession: (s: AdminSession) => localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(s)),
+  clearAdminSession: () => localStorage.removeItem(ADMIN_SESSION_KEY),
 };
 
 // ── Axios instance ────────────────────────────────────────────────────────────
@@ -151,6 +165,9 @@ export const usersApi = {
     api.post<{ message: string; temp_password: string | null }>(`/users/${id}/reset-password`, {
       new_password: newPassword || null,
     }),
+
+  /** Super Admin only: tokens for signing in as this user without their password. */
+  impersonate: (id: number) => api.post<TokenResponse>(`/users/${id}/impersonate`),
 
   assignRole: (id: number, role_id: number) =>
     api.post(`/users/${id}/assign-role`, { role_id }),
@@ -773,6 +790,12 @@ export const meApi = {
   checkIn: (data: { work_from_home: boolean; remarks?: string }) => api.post('/me/staff-attendance/check-in', data),
   checkOut: () => api.post('/me/staff-attendance/check-out'),
   attendanceMonth: (year: number, month: number) => api.get('/me/staff-attendance', { params: { year, month } }),
+
+  // Students: daily campus check-in, separate from lecture attendance
+  campusAttendanceToday: () => api.get('/me/campus-attendance/today'),
+  campusCheckIn: (data: { remarks?: string }) => api.post('/me/campus-attendance/check-in', data),
+  campusCheckOut: () => api.post('/me/campus-attendance/check-out'),
+  campusAttendanceMonth: (year: number, month: number) => api.get('/me/campus-attendance', { params: { year, month } }),
   payslips: () => api.get('/me/payslips'),
   payslip: (id: number) => api.get(`/me/payslips/${id}`),
   payslipPdf: (id: number) => api.get(`/me/payslips/${id}/download`, { responseType: 'blob' }),

@@ -5,10 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   Plus, Search, Edit2, Trash2, Shield, Lock, Unlock, X, ChevronLeft, ChevronRight,
-  KeyRound, Eye, EyeOff, Copy, Check,
+  KeyRound, Eye, EyeOff, Copy, Check, LogIn,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { usersApi, rolesApi } from '../../services/api';
+import { usersApi, rolesApi, tokenStorage } from '../../services/api';
 import { PageTitle } from '../../components/common/PageTitle';
 import { Spinner } from '../../components/common/Spinner';
 import { ConfirmModal } from '../../components/modals/ConfirmModal';
@@ -64,7 +64,29 @@ export function UserManagement() {
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
   const [assigningRoleUser, setAssigningRoleUser] = useState<User | null>(null);
   const [resettingUser, setResettingUser] = useState<User | null>(null);
-  const { hasRole } = useAuth();
+  const [loginAsUser, setLoginAsUser] = useState<User | null>(null);
+  const { hasRole, user: currentUser } = useAuth();
+  const isSuperAdmin = hasRole('Super Admin');
+  const canLoginAs = (u: User) =>
+    isSuperAdmin && currentUser?.id !== u.id && !u.is_blocked && u.is_active
+    && !u.roles.some((r) => r.name === 'Super Admin');
+
+  // Swap in the user's session, keeping ours to come back to, then reload so
+  // every cached query, menu and permission is rebuilt for that user.
+  const loginAsMutation = useMutation({
+    mutationFn: (u: User) => usersApi.impersonate(u.id),
+    onSuccess: ({ data }) => {
+      const access = tokenStorage.getAccess();
+      const refresh = tokenStorage.getRefresh();
+      // If already impersonating, keep the original admin session, not this one
+      if (access && refresh && !tokenStorage.getAdminSession()) {
+        tokenStorage.setAdminSession({ access, refresh, name: currentUser?.full_name ?? 'Super Admin' });
+      }
+      tokenStorage.setTokens(data.access_token, data.refresh_token);
+      window.location.assign('/dashboard');
+    },
+    onError: (err) => { setLoginAsUser(null); showToast(getErrorMessage(err), 'error'); },
+  });
   // Mirrors the backend: only a Super Admin may reset a Super Admin's password
   const canResetPassword = (u: User) => hasRole('Super Admin') || !u.roles.some((r) => r.name === 'Super Admin');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -315,6 +337,15 @@ export function UserManagement() {
                           >
                             {user.is_blocked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                           </button>
+                          {canLoginAs(user) && (
+                            <button
+                              className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-emerald-600"
+                              title="Log in as this user"
+                              onClick={() => setLoginAsUser(user)}
+                            >
+                              <LogIn className="h-4 w-4" />
+                            </button>
+                          )}
                           <button
                             className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                             title="Delete"
@@ -407,6 +438,18 @@ export function UserManagement() {
         isLoading={deleteMutation.isPending}
         onConfirm={() => deletingUser && deleteMutation.mutate(deletingUser.id)}
         onCancel={() => setDeletingUser(null)}
+      />
+
+      {/* ── Log in as User Modal ───────────────────────────────────────────── */}
+      <ConfirmModal
+        isOpen={!!loginAsUser}
+        title="Log in as this user"
+        message={`You'll see the system exactly as ${loginAsUser?.full_name} does, with their menus and permissions. Use "Return to my account" in the banner at the top to come back. This is recorded in the audit log.`}
+        confirmLabel="Log in as user"
+        variant="warning"
+        isLoading={loginAsMutation.isPending}
+        onConfirm={() => loginAsUser && loginAsMutation.mutate(loginAsUser)}
+        onCancel={() => setLoginAsUser(null)}
       />
 
       {/* ── Reset Password Modal ───────────────────────────────────────────── */}

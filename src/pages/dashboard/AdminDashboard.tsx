@@ -4,6 +4,7 @@ import { usersApi, rolesApi } from '../../services/api';
 import { PageTitle } from '../../components/common/PageTitle';
 import { Spinner } from '../../components/common/Spinner';
 import { useAuth } from '../../hooks/useAuth';
+import { AttendanceTodayCard } from '../my/AttendanceTodayCard';
 import { formatDate } from '../../utils';
 import type { AuditLog, PaginatedResponse, User } from '../../types';
 
@@ -112,6 +113,9 @@ export function AdminDashboard() {
         title={`Welcome, ${user?.first_name}!`}
         subtitle="Here's an overview of the system."
       />
+
+      {/* Admins who are also employees check in here too */}
+      {user?.employee_id && <div className="mb-6"><AttendanceTodayCard /></div>}
 
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

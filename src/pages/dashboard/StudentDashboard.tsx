@@ -7,6 +7,7 @@ import { cn, formatDateShort } from '../../utils';
 import type {
   BookIssue, MyAttendance, MyExamResult, MyHostel, MyStudentProfile, MyUpcomingExam, StudentFeeStatement, TimetableSlot,
 } from '../../types';
+import { AttendanceTodayCard } from '../my/AttendanceTodayCard';
 import { ATTENDANCE_MIN, PAPER_KIND, daysUntil, humanize, inr, time12 } from '../my/format';
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -71,6 +72,8 @@ export function StudentDashboard() {
           )}
         </p>
       </div>
+
+      <AttendanceTodayCard kind="student" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils';
 import { useAuth } from '../hooks/useAuth';
+import { authApi, tokenStorage } from '../services/api';
 import { visibleNavGroups, type NavGroup, type NavItem } from '../app/navigation';
 import { ACCESS, canAccess } from '../app/access';
 
@@ -271,6 +272,43 @@ function Sidebar({
   );
 }
 
+// ── Impersonation banner ─────────────────────────────────────────────────────────
+
+/** Shown while a Super Admin is logged in as another user. */
+function ImpersonationBanner({ userName }: { userName?: string }) {
+  const admin = tokenStorage.getAdminSession();
+  const [busy, setBusy] = useState(false);
+  if (!admin) return null;
+
+  const returnToAdmin = async () => {
+    setBusy(true);
+    try {
+      const refresh = tokenStorage.getRefresh();
+      if (refresh) await authApi.logout(refresh); // end the borrowed session
+    } catch {
+      // ignore: we switch back regardless
+    }
+    tokenStorage.setTokens(admin.access, admin.refresh);
+    tokenStorage.clearAdminSession();
+    window.location.assign('/users');
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-100 px-4 py-2 text-sm text-amber-900 border-b border-amber-200">
+      <span>
+        You are logged in as <strong>{userName ?? 'another user'}</strong>. Everything you do is recorded as this user.
+      </span>
+      <button
+        onClick={returnToAdmin}
+        disabled={busy}
+        className="rounded-md bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+      >
+        {busy ? 'Switching…' : `Return to my account (${admin.name})`}
+      </button>
+    </div>
+  );
+}
+
 // ── Main layout ────────────────────────────────────────────────────────────────
 
 export function AdminLayout() {
@@ -481,6 +519,8 @@ export function AdminLayout() {
             </div>
           </div>
         </header>
+
+        <ImpersonationBanner userName={user?.full_name} />
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-6">
