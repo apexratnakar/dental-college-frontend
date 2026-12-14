@@ -244,34 +244,33 @@ export function UserManagement() {
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Contact</th>
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Roles</th>
                     <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Status</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Last Login</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Joined</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-slate-500">Actions</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Activity</th>
+                    <th className="sticky right-0 z-10 bg-slate-50 px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-slate-500 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 bg-white">
                   {usersData?.items.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-16 text-center text-sm text-slate-400">
+                      <td colSpan={6} className="py-16 text-center text-sm text-slate-400">
                         No users found
                       </td>
                     </tr>
                   )}
                   {usersData?.items.map((user) => (
-                    <tr key={user.id} className="hover:bg-slate-50/50">
+                    <tr key={user.id} className="group hover:bg-slate-50">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700">
                             {user.first_name[0]}{user.last_name?.[0]}
                           </div>
-                          <div>
-                            <p className="text-sm font-medium text-slate-900">{user.full_name}</p>
-                            {user.username && <p className="text-xs text-slate-400">@{user.username}</p>}
+                          <div className="min-w-0">
+                            <p className="max-w-[12rem] truncate text-sm font-medium text-slate-900" title={user.full_name}>{user.full_name}</p>
+                            {user.username && <p className="max-w-[12rem] truncate text-xs text-slate-400" title={`@${user.username}`}>@{user.username}</p>}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-600">
-                        <div>{user.email ?? '—'}</div>
+                        <div className="max-w-[14rem] truncate" title={user.email ?? undefined}>{user.email ?? '—'}</div>
                         <div className="text-xs text-slate-400">{user.mobile_number ?? '—'}</div>
                       </td>
                       <td className="px-4 py-3">
@@ -294,14 +293,12 @@ export function UserManagement() {
                           <span className="badge-yellow">Inactive</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-500">
-                        {formatDateShort(user.last_login)}
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+                        <div><span className="text-slate-400">Last login:</span> {formatDateShort(user.last_login)}</div>
+                        <div className="mt-0.5"><span className="text-slate-400">Joined:</span> {formatDateShort(user.created_at)}</div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-500">
-                        {formatDateShort(user.created_at)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1">
+                      <td className="sticky right-0 bg-white px-3 py-3 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)] group-hover:bg-slate-50">
+                        <div className="flex items-center justify-end gap-0.5">
                           <button
                             className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                             title="Edit"
