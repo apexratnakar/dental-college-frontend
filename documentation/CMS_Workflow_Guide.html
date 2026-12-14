@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMS Workflow Guide</title>
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --surface: #ffffff;
+    --surface-sunk: #eef2f3;
+    --ink: #1b2430;
+    --ink-soft: #55606c;
+    --ink-faint: #8893a0;
+    --accent: #0e7c7b;
+    --accent-ink: #0a5f5e;
+    --accent-soft: #e2f3f2;
+    --line: #dde3e6;
+    --line-strong: #c7cfd3;
+    --pass-ink: #146c43;
+    --pass-soft: #e3f5ea;
+    --info-ink: #a97a1f;
+    --info-soft: #faf2e2;
+    --shadow: 0 1px 2px rgba(27,36,48,.05), 0 10px 28px rgba(27,36,48,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151b;
+      --surface: #1a212a;
+      --surface-sunk: #161c23;
+      --ink: #e7ebee;
+      --ink-soft: #a3adb6;
+      --ink-faint: #6b7681;
+      --accent: #35c9c3;
+      --accent-ink: #7fe0db;
+      --accent-soft: #163431;
+      --line: #2a333c;
+      --line-strong: #384250;
+      --pass-ink: #6fd39a;
+      --pass-soft: #163025;
+      --info-ink: #e0af5f;
+      --info-soft: #2b2416;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151b;
+    --surface: #1a212a;
+    --surface-sunk: #161c23;
+    --ink: #e7ebee;
+    --ink-soft: #a3adb6;
+    --ink-faint: #6b7681;
+    --accent: #35c9c3;
+    --accent-ink: #7fe0db;
+    --accent-soft: #163431;
+    --line: #2a333c;
+    --line-strong: #384250;
+    --pass-ink: #6fd39a;
+    --pass-soft: #163025;
+    --info-ink: #e0af5f;
+    --info-soft: #2b2416;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  a { color: inherit; }
+  img { max-width: 100%; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0,1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    gap: 40px;
+    padding: 0 24px 100px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding-top: 48px;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  .brand-eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 4px;
+  }
+  .brand-title {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 20px;
+  }
+  .nav-group { margin-bottom: 18px; }
+  .nav-group-label {
+    font-size: 10.5px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 6px 10px;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface-sunk); color: var(--ink); }
+  .nav-n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .nav-t { flex: 1; }
+  .sidebar .pill { font-size: 9.5px; padding: 1px 6px; }
+
+  /* ---------- Header ---------- */
+  .masthead {
+    padding: 56px 0 32px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 8px;
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+    max-width: 18ch;
+  }
+  .lede {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    max-width: 66ch;
+    margin: 0 0 24px;
+  }
+  .stat-row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .stat .v {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .stat .k {
+    font-size: 11.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+
+  /* ---------- Pills ---------- */
+  .pill {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill-pass { color: var(--pass-ink); background: var(--pass-soft); }
+  .pill-info { color: var(--info-ink); background: var(--info-soft); }
+
+  /* ---------- Group divider ---------- */
+  .group-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 44px;
+    margin-bottom: -8px;
+  }
+  .group-divider-label {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .group-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  /* ---------- Module section ---------- */
+  .module {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 24px;
+  }
+
+  .module-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .module-n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--ink-faint);
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+  .module-head-text { flex: 1; min-width: 0; }
+  .module-head h2 {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 25px;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .module-summary { font-size: 14.5px; color: var(--ink-soft); margin: 0; max-width: 58ch; }
+  .module-head .pill { margin-top: 6px; }
+
+  .module-meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 28px; }
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 12px;
+    box-shadow: var(--shadow);
+  }
+  .meta-k { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+  .meta-v { font-size: 12.5px; color: var(--ink-soft); }
+
+  .module-body {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);
+    gap: 36px;
+    align-items: start;
+  }
+  .col-label {
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+
+  .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { font-size: 14px; color: var(--ink-soft); padding-left: 4px; }
+  .steps li::marker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .shots-grid { display: flex; flex-direction: column; gap: 18px; }
+  .shot {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: var(--shadow);
+  }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+  .shot figcaption { font-size: 12.5px; color: var(--ink-faint); padding: 9px 4px 3px; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-top: 20px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line-strong);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer .note { font-size: 13px; color: var(--ink-faint); max-width: 50ch; }
+  .footer .signoff { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-faint); text-align: right; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; padding-top: 24px; border-bottom: 1px solid var(--line-strong); padding-bottom: 16px; margin-bottom: 8px; }
+    .module-body { grid-template-columns: 1fr; gap: 24px; }
+    h1 { font-size: 30px; max-width: none; }
+  }
+
+  /* ---------- CMS additions ---------- */
+  :root { --fail-ink: #b42318; --fail-soft: #fdecea; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --fail-ink: #ff8a7a; --fail-soft: #3a1d1a; }
+  }
+  :root[data-theme="dark"] { --fail-ink: #ff8a7a; --fail-soft: #3a1d1a; }
+  .pill-fail { color: var(--fail-ink); background: var(--fail-soft); }
+  .stat .v.fail { color: var(--fail-ink); }
+  .steps li b { color: var(--ink); font-weight: 600; }
+  .steps .path { font-size: 12px; color: var(--ink-faint); }
+  .callout { margin-top: 22px; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  .callout ul { margin: 6px 0 0; padding-left: 18px; }
+  .callout-fail { background: var(--fail-soft); color: var(--fail-ink); }
+  .shot video { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+  .module-body.single { grid-template-columns: minmax(0,1fr); }
+  .finding .module-n { color: var(--fail-ink); }
+
+
+  /* ---------- Workflow guide additions ---------- */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -10px 0 26px; }
+  .flow .pill { background: var(--accent-soft); color: var(--accent-ink); }
+  .flow .arr { color: var(--ink-faint); font-size: 12px; }
+  .shot a { display: block; cursor: zoom-in; }
+  .shot figcaption b { color: var(--ink-soft); font-weight: 600; }
+  .journey-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .journey-steps li { font-size: 14px; color: var(--ink-soft); }
+  .journey-steps li a { color: var(--accent-ink); text-decoration: none; }
+  .journey-steps li a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--accent-ink); text-decoration: none; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+
+<div class="layout">
+
+  <nav class="sidebar">
+    <p class="brand-eyebrow">College Management System</p>
+    <p class="brand-title">Workflow Guide</p>
+    <div class="nav-group"><p class="nav-group-label">Access &amp; Navigation</p><a class="nav-item" href="#getting-started"><span class="nav-n">01</span><span class="nav-t">Getting Started</span><span class="pill pill-pass">6 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">Administration</p><a class="nav-item" href="#administration"><span class="nav-n">02</span><span class="nav-t">Administration</span><span class="pill pill-pass">5 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">Academics</p><a class="nav-item" href="#academic"><span class="nav-n">03</span><span class="nav-t">Academic Masters</span><span class="pill pill-pass">8 steps</span></a>
+<a class="nav-item" href="#people"><span class="nav-n">04</span><span class="nav-t">Faculty &amp; Students</span><span class="pill pill-pass">3 steps</span></a>
+<a class="nav-item" href="#admissions"><span class="nav-n">05</span><span class="nav-t">Admissions</span><span class="pill pill-pass">3 steps</span></a>
+<a class="nav-item" href="#examinations"><span class="nav-n">06</span><span class="nav-t">Examinations</span><span class="pill pill-pass">3 steps</span></a>
+<a class="nav-item" href="#attendance"><span class="nav-n">07</span><span class="nav-t">Attendance</span><span class="pill pill-pass">4 steps</span></a>
+<a class="nav-item" href="#timetable"><span class="nav-n">08</span><span class="nav-t">Timetable</span><span class="pill pill-pass">9 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">Campus Services</p><a class="nav-item" href="#library"><span class="nav-n">09</span><span class="nav-t">Library</span><span class="pill pill-pass">11 steps</span></a>
+<a class="nav-item" href="#hostel"><span class="nav-n">10</span><span class="nav-t">Hostel</span><span class="pill pill-pass">8 steps</span></a>
+<a class="nav-item" href="#fee"><span class="nav-n">11</span><span class="nav-t">Fee Management</span><span class="pill pill-pass">4 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">HR &amp; Payroll</p><a class="nav-item" href="#hr"><span class="nav-n">12</span><span class="nav-t">Employees</span><span class="pill pill-pass">8 steps</span></a>
+<a class="nav-item" href="#leave"><span class="nav-n">13</span><span class="nav-t">Leave, Loans &amp; Exit</span><span class="pill pill-pass">10 steps</span></a>
+<a class="nav-item" href="#payroll"><span class="nav-n">14</span><span class="nav-t">Payroll</span><span class="pill pill-pass">11 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">Store &amp; Inventory</p><a class="nav-item" href="#store"><span class="nav-n">15</span><span class="nav-t">Store &amp; Inventory</span><span class="pill pill-pass">27 steps</span></a>
+</div>
+<div class="nav-group"><p class="nav-group-label">How modules connect</p><a class="nav-item" href="#journey-0"><span class="nav-n">J1</span><span class="nav-t">Student lifecycle</span></a>
+<a class="nav-item" href="#journey-1"><span class="nav-n">J2</span><span class="nav-t">Employee lifecycle</span></a>
+<a class="nav-item" href="#journey-2"><span class="nav-n">J3</span><span class="nav-t">Procurement to stock</span></a>
+<a class="nav-item" href="#journey-3"><span class="nav-n">J4</span><span class="nav-t">Platform &amp; access</span></a>
+</div>
+  </nav>
+
+  <main>
+    <header class="masthead">
+      <p class="eyebrow">Product Documentation</p>
+      <h1>How Every Module Works</h1>
+      <p class="lede">A step-by-step guide to each workflow in the College Management System: academics, admissions, examinations, attendance, timetable, library, hostel, fees, HR, payroll and store. Each step names the screen it happens on and shows a screenshot of it. Click a screenshot to open it full size.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="v">15</div><div class="k">Workflows</div></div>
+        <div class="stat"><div class="v">120</div><div class="k">Steps</div></div>
+        <div class="stat"><div class="v">120</div><div class="k">Screenshots</div></div>
+        <div class="stat"><div class="v">12</div><div class="k">Roles</div></div>
+        <div class="stat"><div class="v">4</div><div class="k">Journeys</div></div>
+      </div>
+    </header>
+
+    <div class="group-divider" id="grp-access-navigation">
+      <span class="group-divider-label">Access &amp; Navigation</span>
+    </div>
+    <section class="module" id="getting-started">
+      <div class="module-head">
+        <span class="module-n">01</span>
+        <div class="module-head-text">
+          <h2>Getting Started</h2>
+          <p class="module-summary">Sign in securely, recover a password and find your way around a menu that adapts to your role.</p>
+        </div>
+        <span class="pill pill-pass">6 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">All users</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/login</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">6</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Sign in</span><span class="arr">→</span><span class="pill">Load profile &amp; permissions</span><span class="arr">→</span><span class="pill">Role-based menu</span><span class="arr">→</span><span class="pill">Work</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Sign in</b> <span class="mono path">/login</span> — Enter your email, mobile number or username and your password, then click Sign in.</li>
+<li><b>Instant validation</b> <span class="mono path">/login</span> — Empty or invalid fields are highlighted before anything is sent to the server.</li>
+<li><b>Forgot password</b> <span class="mono path">/forgot-password</span> — Request a reset link. It is valid for 1 hour, and the page never reveals whether an account exists.</li>
+<li><b>Your dashboard</b> <span class="mono path">/dashboard</span> — Statistics, recent activity and a searchable sidebar. You only see the menus your role allows.</li>
+<li><b>A different role sees a different menu</b> <span class="mono path">/dashboard</span> — A Head of Department gets a shorter, task-focused menu with the same layout.</li>
+<li><b>Protected screens</b> <span class="mono path">/users</span> — Opening a screen outside your role shows a friendly “no access” panel. The API refuses the data as well.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/authentication__login.png" target="_blank" rel="noopener"><img src="screenshots/authentication__login.png" width="1440" height="900" alt="Sign in" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Sign in</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/authentication__login-validation.png" target="_blank" rel="noopener"><img src="screenshots/authentication__login-validation.png" width="1440" height="900" alt="Instant validation" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Instant validation</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/authentication__forgot-password.png" target="_blank" rel="noopener"><img src="screenshots/authentication__forgot-password.png" width="1440" height="900" alt="Forgot password" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Forgot password</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/dashboard__admin-dashboard.png" target="_blank" rel="noopener"><img src="screenshots/dashboard__admin-dashboard.png" width="1440" height="900" alt="Your dashboard" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Your dashboard</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/access-control__staff-dashboard.png" target="_blank" rel="noopener"><img src="screenshots/access-control__staff-dashboard.png" width="1440" height="900" alt="A different role sees a different menu" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · A different role sees a different menu</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/access-control__access-denied.png" target="_blank" rel="noopener"><img src="screenshots/access-control__access-denied.png" width="1440" height="900" alt="Protected screens" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Protected screens</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-administration">
+      <span class="group-divider-label">Administration</span>
+    </div>
+    <section class="module" id="administration">
+      <div class="module-head">
+        <span class="module-n">02</span>
+        <div class="module-head-text">
+          <h2>Administration</h2>
+          <p class="module-summary">Manage user accounts, roles and permissions, the audit trail and the organization profile.</p>
+        </div>
+        <span class="pill pill-pass">5 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Super Admin, Admin</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/users</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">5</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Create user</span><span class="arr">→</span><span class="pill">Assign roles</span><span class="arr">→</span><span class="pill">Grant permissions</span><span class="arr">→</span><span class="pill">Audit activity</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>User Management</b> <span class="mono path">/users</span> — Search, filter, edit, block, reset passwords or “log in as” any user to help them.</li>
+<li><b>Add User</b> <span class="mono path">/users</span> — Enter the name, a login identifier and a password, then choose roles. The user can sign in straight away.</li>
+<li><b>Roles &amp; Permissions</b> <span class="mono path">/roles</span> — 12 ready-made roles. 162 permissions, written as module:action, control exactly what each role can do.</li>
+<li><b>Audit Logs</b> <span class="mono path">/audit-logs</span> — Each sign-in and each important change is recorded with the user, time, IP address and the values before and after.</li>
+<li><b>Organization Settings</b> <span class="mono path">/settings/organization</span> — The college name, branding and contact details used on the sign-in screen and on documents.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/administration__user-management.png" target="_blank" rel="noopener"><img src="screenshots/administration__user-management.png" width="1440" height="900" alt="User Management" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · User Management</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/administration__user-management-form.png" target="_blank" rel="noopener"><img src="screenshots/administration__user-management-form.png" width="1440" height="900" alt="Add User" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add User</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/administration__roles-permissions.png" target="_blank" rel="noopener"><img src="screenshots/administration__roles-permissions.png" width="1440" height="900" alt="Roles &amp; Permissions" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Roles &amp; Permissions</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/administration__audit-logs.png" target="_blank" rel="noopener"><img src="screenshots/administration__audit-logs.png" width="1440" height="900" alt="Audit Logs" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Audit Logs</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/administration__organization-settings.png" target="_blank" rel="noopener"><img src="screenshots/administration__organization-settings.png" width="1440" height="900" alt="Organization Settings" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Organization Settings</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-academics">
+      <span class="group-divider-label">Academics</span>
+    </div>
+    <section class="module" id="academic">
+      <div class="module-head">
+        <span class="module-n">03</span>
+        <div class="module-head-text">
+          <h2>Academic Masters</h2>
+          <p class="module-summary">The foundation of every academic module: sessions, courses, sections and subjects.</p>
+        </div>
+        <span class="pill pill-pass">8 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Principal</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/academic/sessions</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">8</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Session</span><span class="arr">→</span><span class="pill">Course</span><span class="arr">→</span><span class="pill">Section</span><span class="arr">→</span><span class="pill">Subject</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Academic Sessions</b> <span class="mono path">/academic/sessions</span> — Define academic years. The year marked as current is pre-selected across the whole system.</li>
+<li><b>New Session</b> <span class="mono path">/academic/sessions</span> — Enter a name such as 2026-27, the start and end dates, and whether it is the current year.</li>
+<li><b>Courses</b> <span class="mono path">/academic/courses</span> — Programmes such as BDS and MDS, each with a code, a duration and seats.</li>
+<li><b>New Course</b> <span class="mono path">/academic/courses</span> — Create a programme once. Admissions, fees, sections and exams all reuse it.</li>
+<li><b>Sections</b> <span class="mono path">/academic/sections</span> — Class groups for each course, session and year, with a capacity and a class teacher.</li>
+<li><b>New Section</b> <span class="mono path">/academic/sections</span> — Choose the course and session, then set the year of study, the section name and the capacity.</li>
+<li><b>Subjects</b> <span class="mono path">/academic/subjects</span> — Subjects for each course, year and semester, marked as theory, practical or both, with credits.</li>
+<li><b>New Subject</b> <span class="mono path">/academic/subjects</span> — Subjects drive the timetable, attendance and examination schedules.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/academic__academic-sessions.png" target="_blank" rel="noopener"><img src="screenshots/academic__academic-sessions.png" width="1440" height="900" alt="Academic Sessions" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Academic Sessions</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__academic-sessions-form.png" target="_blank" rel="noopener"><img src="screenshots/academic__academic-sessions-form.png" width="1440" height="900" alt="New Session" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · New Session</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__courses.png" target="_blank" rel="noopener"><img src="screenshots/academic__courses.png" width="1440" height="900" alt="Courses" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Courses</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__courses-form.png" target="_blank" rel="noopener"><img src="screenshots/academic__courses-form.png" width="1440" height="900" alt="New Course" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · New Course</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__sections.png" target="_blank" rel="noopener"><img src="screenshots/academic__sections.png" width="1440" height="900" alt="Sections" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Sections</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__sections-form.png" target="_blank" rel="noopener"><img src="screenshots/academic__sections-form.png" width="1440" height="900" alt="New Section" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · New Section</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__subjects.png" target="_blank" rel="noopener"><img src="screenshots/academic__subjects.png" width="1440" height="900" alt="Subjects" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Subjects</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/academic__subjects-form.png" target="_blank" rel="noopener"><img src="screenshots/academic__subjects-form.png" width="1440" height="900" alt="New Subject" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · New Subject</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="people">
+      <div class="module-head">
+        <span class="module-n">04</span>
+        <div class="module-head-text">
+          <h2>Faculty &amp; Students</h2>
+          <p class="module-summary">The faculty directory and the register of enrolled students.</p>
+        </div>
+        <span class="pill pill-pass">3 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Principal, Vice Principal</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/faculty</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">3</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Add faculty</span><span class="arr">→</span><span class="pill">Allocate subjects</span><span class="arr">→</span><span class="pill">Enrol students</span><span class="arr">→</span><span class="pill">Track records</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Faculty directory</b> <span class="mono path">/faculty</span> — Designation, department, specialization and qualification for each faculty member.</li>
+<li><b>Add Faculty</b> <span class="mono path">/faculty</span> — Faculty members can then be assigned as class teachers and allocated subjects in the timetable.</li>
+<li><b>Students</b> <span class="mono path">/students</span> — Enrolled students appear here automatically when an admission is completed.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/faculty-students__faculty.png" target="_blank" rel="noopener"><img src="screenshots/faculty-students__faculty.png" width="1440" height="900" alt="Faculty directory" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Faculty directory</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/faculty-students__faculty-form.png" target="_blank" rel="noopener"><img src="screenshots/faculty-students__faculty-form.png" width="1440" height="900" alt="Add Faculty" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Faculty</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/faculty-students__students.png" target="_blank" rel="noopener"><img src="screenshots/faculty-students__students.png" width="1440" height="900" alt="Students" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Students</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="admissions">
+      <div class="module-head">
+        <span class="module-n">05</span>
+        <div class="module-head-text">
+          <h2>Admissions</h2>
+          <p class="module-summary">An eight-stage pipeline that turns an applicant into an enrolled student with a login and an enrollment number.</p>
+        </div>
+        <span class="pill pill-pass">3 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Principal, Vice Principal</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/admissions</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">3</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Pending</span><span class="arr">→</span><span class="pill">Docs submitted</span><span class="arr">→</span><span class="pill">Docs verified</span><span class="arr">→</span><span class="pill">Merit listed</span><span class="arr">→</span><span class="pill">Counselled</span><span class="arr">→</span><span class="pill">Approved</span><span class="arr">→</span><span class="pill">Admitted</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Applications pipeline</b> <span class="mono path">/admissions</span> — Every application with its current stage. Filter by course, session or status.</li>
+<li><b>New Application</b> <span class="mono path">/admissions</span> — Capture the personal, academic and parent or guardian details.</li>
+<li><b>Advance to Admitted</b> <span class="mono path">/admissions/1</span> — Verify Documents → Merit list → Counselling → Approve → Admit Student. An enrollment number is issued and the student record is created.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/admissions__admissions.png" target="_blank" rel="noopener"><img src="screenshots/admissions__admissions.png" width="1440" height="900" alt="Applications pipeline" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Applications pipeline</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/admissions__admissions-form.png" target="_blank" rel="noopener"><img src="screenshots/admissions__admissions-form.png" width="1440" height="900" alt="New Application" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · New Application</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/admissions__admissions-detail.png" target="_blank" rel="noopener"><img src="screenshots/admissions__admissions-detail.png" width="1440" height="900" alt="Advance to Admitted" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Advance to Admitted</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="examinations">
+      <div class="module-head">
+        <span class="module-n">06</span>
+        <div class="module-head-text">
+          <h2>Examinations</h2>
+          <p class="module-summary">The full exam cycle, from schedule, admit cards and marks entry through two-level verification to published results.</p>
+        </div>
+        <span class="pill pill-pass">3 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Principal, Professor, Invigilator</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/examinations</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">3</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Draft</span><span class="arr">→</span><span class="pill">Open</span><span class="arr">→</span><span class="pill">Closed</span><span class="arr">→</span><span class="pill">Published</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>All exams</b> <span class="mono path">/examinations</span> — Shortcuts in the sidebar: Active Exams, the Grading Queue and Published Results.</li>
+<li><b>New Exam</b> <span class="mono path">/examinations</span> — Choose the type (internal, mid-term, end-term, annual or practical), the course, the session and the dates.</li>
+<li><b>Run the exam</b> <span class="mono path">/examinations/16</span> — Use the tabs: Schedule → Components → Registrations and admit cards → Marks → Verification (faculty, then HOD, then exam cell) → Results and report cards.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/examinations__examinations.png" target="_blank" rel="noopener"><img src="screenshots/examinations__examinations.png" width="1440" height="900" alt="All exams" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · All exams</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/examinations__examinations-form.png" target="_blank" rel="noopener"><img src="screenshots/examinations__examinations-form.png" width="1440" height="900" alt="New Exam" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · New Exam</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/examinations__examinations-detail.png" target="_blank" rel="noopener"><img src="screenshots/examinations__examinations-detail.png" width="1440" height="900" alt="Run the exam" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Run the exam</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="attendance">
+      <div class="module-head">
+        <span class="module-n">07</span>
+        <div class="module-head-text">
+          <h2>Attendance</h2>
+          <p class="module-summary">Mark attendance lecture by lecture and spot shortfalls early.</p>
+        </div>
+        <span class="pill pill-pass">4 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Professor, Asst Professor, Tutor</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/attendance</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">4</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">New session</span><span class="arr">→</span><span class="pill">Mark students</span><span class="arr">→</span><span class="pill">Save</span><span class="arr">→</span><span class="pill">Report</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Attendance sessions</b> <span class="mono path">/attendance</span> — Every lecture or lab recorded, listed by subject, section and date.</li>
+<li><b>New Session</b> <span class="mono path">/attendance</span> — Pick the subject, section, date and period.</li>
+<li><b>Marking sheet</b> <span class="mono path">/attendance/1</span> — Mark each student Present, Absent, Late or Excused, then click Save Attendance.</li>
+<li><b>Attendance report</b> <span class="mono path">/attendance/report</span> — Percentages per student and subject show who is below the required level.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/attendance__attendance.png" target="_blank" rel="noopener"><img src="screenshots/attendance__attendance.png" width="1440" height="900" alt="Attendance sessions" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Attendance sessions</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/attendance__attendance-form.png" target="_blank" rel="noopener"><img src="screenshots/attendance__attendance-form.png" width="1440" height="900" alt="New Session" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · New Session</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/attendance__attendance-detail.png" target="_blank" rel="noopener"><img src="screenshots/attendance__attendance-detail.png" width="1440" height="900" alt="Marking sheet" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Marking sheet</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/attendance__attendance-report.png" target="_blank" rel="noopener"><img src="screenshots/attendance__attendance-report.png" width="1440" height="900" alt="Attendance report" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Attendance report</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="timetable">
+      <div class="module-head">
+        <span class="module-n">08</span>
+        <div class="module-head-text">
+          <h2>Timetable</h2>
+          <p class="module-summary">Plan rooms, periods and faculty allocation, then view the schedule by section, by faculty member or by room.</p>
+        </div>
+        <span class="pill pill-pass">9 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Principal, Faculty</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/timetable/rooms</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">9</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Rooms</span><span class="arr">→</span><span class="pill">Time slots</span><span class="arr">→</span><span class="pill">Allocate faculty</span><span class="arr">→</span><span class="pill">Schedule</span><span class="arr">→</span><span class="pill">Views</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Rooms &amp; Labs</b> <span class="mono path">/timetable/rooms</span> — Classrooms and labs with their capacity and type.</li>
+<li><b>Add Room</b> <span class="mono path">/timetable/rooms</span> — Register every teaching space once.</li>
+<li><b>Time Slots</b> <span class="mono path">/timetable/timeslots</span> — The periods of the college day.</li>
+<li><b>Add Slot</b> <span class="mono path">/timetable/timeslots</span> — Set the start and end time of each period.</li>
+<li><b>Subject Allocation</b> <span class="mono path">/timetable/allocations</span> — Which faculty member teaches which subject to which section.</li>
+<li><b>Assign Faculty</b> <span class="mono path">/timetable/allocations</span> — Map a faculty member to a subject and a section.</li>
+<li><b>Section schedule</b> <span class="mono path">/timetable</span> — Place subjects into the weekly grid for each section.</li>
+<li><b>Faculty view</b> <span class="mono path">/timetable/faculty-view</span> — The weekly workload of each faculty member at a glance.</li>
+<li><b>Room view</b> <span class="mono path">/timetable/room-view</span> — How each room and lab is used across the week.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/timetable__rooms-labs.png" target="_blank" rel="noopener"><img src="screenshots/timetable__rooms-labs.png" width="1440" height="900" alt="Rooms &amp; Labs" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Rooms &amp; Labs</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__rooms-labs-form.png" target="_blank" rel="noopener"><img src="screenshots/timetable__rooms-labs-form.png" width="1440" height="900" alt="Add Room" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Room</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__time-slot-master.png" target="_blank" rel="noopener"><img src="screenshots/timetable__time-slot-master.png" width="1440" height="900" alt="Time Slots" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Time Slots</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__time-slot-master-form.png" target="_blank" rel="noopener"><img src="screenshots/timetable__time-slot-master-form.png" width="1440" height="900" alt="Add Slot" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Add Slot</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__subject-allocation.png" target="_blank" rel="noopener"><img src="screenshots/timetable__subject-allocation.png" width="1440" height="900" alt="Subject Allocation" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Subject Allocation</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__subject-allocation-form.png" target="_blank" rel="noopener"><img src="screenshots/timetable__subject-allocation-form.png" width="1440" height="900" alt="Assign Faculty" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Assign Faculty</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__timetable.png" target="_blank" rel="noopener"><img src="screenshots/timetable__timetable.png" width="1440" height="900" alt="Section schedule" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Section schedule</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__faculty-timetable.png" target="_blank" rel="noopener"><img src="screenshots/timetable__faculty-timetable.png" width="1440" height="900" alt="Faculty view" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · Faculty view</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/timetable__room-timetable.png" target="_blank" rel="noopener"><img src="screenshots/timetable__room-timetable.png" width="1440" height="900" alt="Room view" loading="lazy"></a>
+        <figcaption><b>Step 9</b> · Room view</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-campus-services">
+      <span class="group-divider-label">Campus Services</span>
+    </div>
+    <section class="module" id="library">
+      <div class="module-head">
+        <span class="module-n">09</span>
+        <div class="module-head-text">
+          <h2>Library</h2>
+          <p class="module-summary">Catalogue, members, issuing and returns, reservations, fines and barcode labels.</p>
+        </div>
+        <span class="pill pill-pass">11 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Librarian</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/library</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">11</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Catalogue</span><span class="arr">→</span><span class="pill">Members</span><span class="arr">→</span><span class="pill">Issue</span><span class="arr">→</span><span class="pill">Renew / Return</span><span class="arr">→</span><span class="pill">Fines</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Library dashboard</b> <span class="mono path">/library</span> — The collection and lending activity at a glance.</li>
+<li><b>Books</b> <span class="mono path">/library/books</span> — Textbooks, references, journals and e-books, with physical copies and the status of each copy.</li>
+<li><b>Add Book</b> <span class="mono path">/library/books</span> — Enter the title, author, ISBN, type and number of copies.</li>
+<li><b>Members</b> <span class="mono path">/library/members</span> — Students, faculty and employees who can borrow.</li>
+<li><b>New Member</b> <span class="mono path">/library/members</span> — Register a borrower.</li>
+<li><b>Issues &amp; Returns</b> <span class="mono path">/library/issues</span> — Issue a copy, Renew it, or Return it and record its condition. Overdue loans are flagged.</li>
+<li><b>Reservations</b> <span class="mono path">/library/reservations</span> — Members reserve a book, and the reservation is flagged when a copy becomes available.</li>
+<li><b>New Reservation</b> <span class="mono path">/library/reservations</span> — Reserve a book for a member.</li>
+<li><b>Fine rules</b> <span class="mono path">/library/fines</span> — Rules that calculate overdue and loss fines. Fines can be paid in cash, by UPI, online or by cheque, or waived.</li>
+<li><b>Add Rule</b> <span class="mono path">/library/fines</span> — Set the fine rates.</li>
+<li><b>Barcode labels</b> <span class="mono path">/library/barcodes</span> — Print barcode labels for new copies.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/library__library.png" target="_blank" rel="noopener"><img src="screenshots/library__library.png" width="1440" height="900" alt="Library dashboard" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Library dashboard</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-books.png" target="_blank" rel="noopener"><img src="screenshots/library__library-books.png" width="1440" height="900" alt="Books" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Books</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-books-form.png" target="_blank" rel="noopener"><img src="screenshots/library__library-books-form.png" width="1440" height="900" alt="Add Book" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Add Book</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-members.png" target="_blank" rel="noopener"><img src="screenshots/library__library-members.png" width="1440" height="900" alt="Members" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Members</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-members-form.png" target="_blank" rel="noopener"><img src="screenshots/library__library-members-form.png" width="1440" height="900" alt="New Member" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · New Member</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-issues.png" target="_blank" rel="noopener"><img src="screenshots/library__library-issues.png" width="1440" height="900" alt="Issues &amp; Returns" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Issues &amp; Returns</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__reservations.png" target="_blank" rel="noopener"><img src="screenshots/library__reservations.png" width="1440" height="900" alt="Reservations" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Reservations</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__reservations-form.png" target="_blank" rel="noopener"><img src="screenshots/library__reservations-form.png" width="1440" height="900" alt="New Reservation" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · New Reservation</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-fines.png" target="_blank" rel="noopener"><img src="screenshots/library__library-fines.png" width="1440" height="900" alt="Fine rules" loading="lazy"></a>
+        <figcaption><b>Step 9</b> · Fine rules</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__library-fines-form.png" target="_blank" rel="noopener"><img src="screenshots/library__library-fines-form.png" width="1440" height="900" alt="Add Rule" loading="lazy"></a>
+        <figcaption><b>Step 10</b> · Add Rule</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/library__barcode-labels.png" target="_blank" rel="noopener"><img src="screenshots/library__barcode-labels.png" width="1440" height="900" alt="Barcode labels" loading="lazy"></a>
+        <figcaption><b>Step 11</b> · Barcode labels</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="hostel">
+      <div class="module-head">
+        <span class="module-n">10</span>
+        <div class="module-head-text">
+          <h2>Hostel</h2>
+          <p class="module-summary">Rooms and residents, gate control, complaints, hostel fees and night attendance.</p>
+        </div>
+        <span class="pill pill-pass">8 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Warden, Guard, Admin</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/hostel</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">8</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Hostel</span><span class="arr">→</span><span class="pill">Rooms</span><span class="arr">→</span><span class="pill">Allocate</span><span class="arr">→</span><span class="pill">Gate pass</span><span class="arr">→</span><span class="pill">Visitors</span><span class="arr">→</span><span class="pill">Complaints</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Hostels &amp; Rooms</b> <span class="mono path">/hostel</span> — Boys’, girls’ and mixed hostels with their occupancy.</li>
+<li><b>Add hostel</b> <span class="mono path">/hostel</span> — Create a hostel, then add its rooms (single, double, triple or dormitory).</li>
+<li><b>Hostel detail</b> <span class="mono path">/hostel/1</span> — Tabs for Rooms, Residents, Leave, Visitors, Complaints, Fees and Attendance.</li>
+<li><b>Leave &amp; Outing</b> <span class="mono path">/hostel/leave-requests</span> — The warden approves or rejects leave and outing requests.</li>
+<li><b>Visitors</b> <span class="mono path">/hostel/visitors</span> — The guard records visitors at the gate.</li>
+<li><b>Complaints</b> <span class="mono path">/hostel/complaints</span> — Each complaint is tracked from open to in progress, resolved and closed, with a priority.</li>
+<li><b>Hostel fees</b> <span class="mono path">/hostel/fee-payments</span> — Fee types and payments for residents.</li>
+<li><b>Hostel attendance</b> <span class="mono path">/hostel/attendance</span> — Night roll call: present, absent, on leave or on outing.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/hostel__hostel-management.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-management.png" width="1440" height="900" alt="Hostels &amp; Rooms" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Hostels &amp; Rooms</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-management-form.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-management-form.png" width="1440" height="900" alt="Add hostel" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add hostel</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-management-detail.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-management-detail.png" width="1440" height="900" alt="Hostel detail" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Hostel detail</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-leave-outing.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-leave-outing.png" width="1440" height="900" alt="Leave &amp; Outing" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Leave &amp; Outing</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-visitors.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-visitors.png" width="1440" height="900" alt="Visitors" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Visitors</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-complaints.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-complaints.png" width="1440" height="900" alt="Complaints" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Complaints</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-fee-payments.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-fee-payments.png" width="1440" height="900" alt="Hostel fees" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Hostel fees</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/hostel__hostel-attendance.png" target="_blank" rel="noopener"><img src="screenshots/hostel__hostel-attendance.png" width="1440" height="900" alt="Hostel attendance" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · Hostel attendance</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="fee">
+      <div class="module-head">
+        <span class="module-n">11</span>
+        <div class="module-head-text">
+          <h2>Fee Management</h2>
+          <p class="module-summary">Fee structures for each course and year, and payments with printable receipts.</p>
+        </div>
+        <span class="pill pill-pass">4 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Accounts</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/fee/structures</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">4</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Define structure</span><span class="arr">→</span><span class="pill">Record payment</span><span class="arr">→</span><span class="pill">Print receipt</span><span class="arr">→</span><span class="pill">Student sees it</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Fee structures</b> <span class="mono path">/fee/structures</span> — The fee category, amount and due date for each course, session and year.</li>
+<li><b>Add Structure</b> <span class="mono path">/fee/structures</span> — Define what each class pays and when.</li>
+<li><b>Payments</b> <span class="mono path">/fee/payments</span> — Every payment with its method, receipt number and transaction ID. Print a receipt from any row.</li>
+<li><b>Record Payment</b> <span class="mono path">/fee/payments</span> — Select the student and the structure, then enter the amount and how it was paid.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/fee__fee-structures.png" target="_blank" rel="noopener"><img src="screenshots/fee__fee-structures.png" width="1440" height="900" alt="Fee structures" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Fee structures</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/fee__fee-structures-form.png" target="_blank" rel="noopener"><img src="screenshots/fee__fee-structures-form.png" width="1440" height="900" alt="Add Structure" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Structure</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/fee__fee-payments.png" target="_blank" rel="noopener"><img src="screenshots/fee__fee-payments.png" width="1440" height="900" alt="Payments" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Payments</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/fee__fee-payments-form.png" target="_blank" rel="noopener"><img src="screenshots/fee__fee-payments-form.png" width="1440" height="900" alt="Record Payment" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Record Payment</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-hr-payroll">
+      <span class="group-divider-label">HR &amp; Payroll</span>
+    </div>
+    <section class="module" id="hr">
+      <div class="module-head">
+        <span class="module-n">12</span>
+        <div class="module-head-text">
+          <h2>Employees</h2>
+          <p class="module-summary">Departments, designations, employee records and documents, and daily attendance.</p>
+        </div>
+        <span class="pill pill-pass">8 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, HR</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/employees/departments</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">8</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Departments</span><span class="arr">→</span><span class="pill">Designations</span><span class="arr">→</span><span class="pill">Employee</span><span class="arr">→</span><span class="pill">Attendance</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Departments</b> <span class="mono path">/employees/departments</span> — The organizational units.</li>
+<li><b>Add Department</b> <span class="mono path">/employees/departments</span> — Create a department.</li>
+<li><b>Designations</b> <span class="mono path">/employees/designations</span> — Job titles and grades.</li>
+<li><b>Add Designation</b> <span class="mono path">/employees/designations</span> — Create a designation.</li>
+<li><b>Employees</b> <span class="mono path">/employees</span> — Every employee, with employment type and status from applicant to retired.</li>
+<li><b>Add Employee</b> <span class="mono path">/employees</span> — Personal, job and bank details. The employee then appears in leave and payroll.</li>
+<li><b>Employee profile</b> <span class="mono path">/employees/1</span> — The full profile with uploaded documents: resume, ID, qualifications and letters.</li>
+<li><b>Employee attendance</b> <span class="mono path">/employees/attendance</span> — A daily register: present, half day, leave, holiday, week off, late or work from home. Employees can also check in and out themselves.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/employees__departments.png" target="_blank" rel="noopener"><img src="screenshots/employees__departments.png" width="1440" height="900" alt="Departments" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Departments</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__departments-form.png" target="_blank" rel="noopener"><img src="screenshots/employees__departments-form.png" width="1440" height="900" alt="Add Department" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Department</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__designations.png" target="_blank" rel="noopener"><img src="screenshots/employees__designations.png" width="1440" height="900" alt="Designations" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Designations</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__designations-form.png" target="_blank" rel="noopener"><img src="screenshots/employees__designations-form.png" width="1440" height="900" alt="Add Designation" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Add Designation</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__employees.png" target="_blank" rel="noopener"><img src="screenshots/employees__employees.png" width="1440" height="900" alt="Employees" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Employees</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__employees-form.png" target="_blank" rel="noopener"><img src="screenshots/employees__employees-form.png" width="1440" height="900" alt="Add Employee" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Add Employee</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__employees-detail.png" target="_blank" rel="noopener"><img src="screenshots/employees__employees-detail.png" width="1440" height="900" alt="Employee profile" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Employee profile</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/employees__employee-attendance.png" target="_blank" rel="noopener"><img src="screenshots/employees__employee-attendance.png" width="1440" height="900" alt="Employee attendance" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · Employee attendance</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="leave">
+      <div class="module-head">
+        <span class="module-n">13</span>
+        <div class="module-head-text">
+          <h2>Leave, Loans &amp; Exit</h2>
+          <p class="module-summary">Leave policy and approvals, loans and salary advances recovered through payroll, and resignation through to full and final settlement.</p>
+        </div>
+        <span class="pill pill-pass">10 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, HR, All employees</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/leave/types</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">10</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Leave type</span><span class="arr">→</span><span class="pill">Allocate</span><span class="arr">→</span><span class="pill">Apply</span><span class="arr">→</span><span class="pill">Approve</span><span class="arr">→</span><span class="pill">Loan / Exit</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Leave types</b> <span class="mono path">/leave/types</span> — Casual, sick, earned and other leave types, each with its rules.</li>
+<li><b>Add Leave Type</b> <span class="mono path">/leave/types</span> — Define a leave policy.</li>
+<li><b>Balances</b> <span class="mono path">/leave/balances</span> — How much leave each employee has left.</li>
+<li><b>Allocate Leave</b> <span class="mono path">/leave/balances</span> — Credit leave to employees.</li>
+<li><b>Applications</b> <span class="mono path">/leave/applications</span> — Filter by Pending, then Approve or Reject. Balances update automatically.</li>
+<li><b>Apply Leave</b> <span class="mono path">/leave/applications</span> — Apply on an employee’s behalf. Employees can also apply themselves from My Leave.</li>
+<li><b>Loans &amp; Advances</b> <span class="mono path">/employees/loans</span> — Loans repaid in instalments and salary advances, both deducted through payroll.</li>
+<li><b>New Loan</b> <span class="mono path">/employees/loans</span> — Enter the amount, interest and number of instalments.</li>
+<li><b>Separation</b> <span class="mono path">/employees/separation</span> — A resignation moves from submitted to under review, accepted and completed.</li>
+<li><b>New Resignation</b> <span class="mono path">/employees/separation</span> — Start an exit, then settle it with a full and final settlement: draft, verified, approved, paid.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-types.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-types.png" width="1440" height="900" alt="Leave types" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Leave types</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-types-form.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-types-form.png" width="1440" height="900" alt="Add Leave Type" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Leave Type</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-balances.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-balances.png" width="1440" height="900" alt="Balances" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Balances</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-balances-form.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-balances-form.png" width="1440" height="900" alt="Allocate Leave" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Allocate Leave</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-applications.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-applications.png" width="1440" height="900" alt="Applications" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Applications</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__leave-applications-form.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__leave-applications-form.png" width="1440" height="900" alt="Apply Leave" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Apply Leave</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__loans-advances.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__loans-advances.png" width="1440" height="900" alt="Loans &amp; Advances" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Loans &amp; Advances</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__loans-advances-form.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__loans-advances-form.png" width="1440" height="900" alt="New Loan" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · New Loan</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__employee-separation.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__employee-separation.png" width="1440" height="900" alt="Separation" loading="lazy"></a>
+        <figcaption><b>Step 9</b> · Separation</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/leave-loans-separation__employee-separation-form.png" target="_blank" rel="noopener"><img src="screenshots/leave-loans-separation__employee-separation-form.png" width="1440" height="900" alt="New Resignation" loading="lazy"></a>
+        <figcaption><b>Step 10</b> · New Resignation</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="payroll">
+      <div class="module-head">
+        <span class="module-n">14</span>
+        <div class="module-head-text">
+          <h2>Payroll</h2>
+          <p class="module-summary">Monthly salary processing that ends with payslips, a salary register and a bank transfer file.</p>
+        </div>
+        <span class="pill pill-pass">11 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Accounts</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/payroll/components</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">11</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">Draft</span><span class="arr">→</span><span class="pill">Calculated</span><span class="arr">→</span><span class="pill">Under review</span><span class="arr">→</span><span class="pill">Approved</span><span class="arr">→</span><span class="pill">Processed</span><span class="arr">→</span><span class="pill">Paid</span><span class="arr">→</span><span class="pill">Closed</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Salary components</b> <span class="mono path">/payroll/components</span> — Earnings and deductions, each a fixed amount, a percentage or a formula.</li>
+<li><b>Add Component</b> <span class="mono path">/payroll/components</span> — Define a component such as Basic, HRA or PF.</li>
+<li><b>Salary structures</b> <span class="mono path">/payroll/structures</span> — Components grouped into reusable pay structures.</li>
+<li><b>Add Structure</b> <span class="mono path">/payroll/structures</span> — Build a structure from components.</li>
+<li><b>Employee salary</b> <span class="mono path">/payroll/salary</span> — Which structure each employee is paid on.</li>
+<li><b>Assign Structure</b> <span class="mono path">/payroll/salary</span> — Assign a pay structure to an employee.</li>
+<li><b>Payroll runs</b> <span class="mono path">/payroll/runs</span> — Calculate → Submit for Review → Approve → Generate Payslips → Mark Paid → Lock Period.</li>
+<li><b>Create Period</b> <span class="mono path">/payroll/runs</span> — Open the month to be processed.</li>
+<li><b>Pay slips</b> <span class="mono path">/payroll/payslips</span> — Payslips can be downloaded as PDFs, and employees see theirs in My Payslips.</li>
+<li><b>Salary register</b> <span class="mono path">/payroll/reports/salary-register</span> — The monthly register for accounts.</li>
+<li><b>Bank transfer</b> <span class="mono path">/payroll/reports/bank-transfer</span> — The statement sent to the bank to credit salaries.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/payroll__salary-components.png" target="_blank" rel="noopener"><img src="screenshots/payroll__salary-components.png" width="1440" height="900" alt="Salary components" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Salary components</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__salary-components-form.png" target="_blank" rel="noopener"><img src="screenshots/payroll__salary-components-form.png" width="1440" height="900" alt="Add Component" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Add Component</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__salary-structures.png" target="_blank" rel="noopener"><img src="screenshots/payroll__salary-structures.png" width="1440" height="900" alt="Salary structures" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Salary structures</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__salary-structures-form.png" target="_blank" rel="noopener"><img src="screenshots/payroll__salary-structures-form.png" width="1440" height="900" alt="Add Structure" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Add Structure</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__employee-salary-assignments.png" target="_blank" rel="noopener"><img src="screenshots/payroll__employee-salary-assignments.png" width="1440" height="900" alt="Employee salary" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Employee salary</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__employee-salary-assignments-form.png" target="_blank" rel="noopener"><img src="screenshots/payroll__employee-salary-assignments-form.png" width="1440" height="900" alt="Assign Structure" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Assign Structure</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__payroll-management.png" target="_blank" rel="noopener"><img src="screenshots/payroll__payroll-management.png" width="1440" height="900" alt="Payroll runs" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Payroll runs</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__payroll-management-form.png" target="_blank" rel="noopener"><img src="screenshots/payroll__payroll-management-form.png" width="1440" height="900" alt="Create Period" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · Create Period</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__pay-slips.png" target="_blank" rel="noopener"><img src="screenshots/payroll__pay-slips.png" width="1440" height="900" alt="Pay slips" loading="lazy"></a>
+        <figcaption><b>Step 9</b> · Pay slips</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__salary-register.png" target="_blank" rel="noopener"><img src="screenshots/payroll__salary-register.png" width="1440" height="900" alt="Salary register" loading="lazy"></a>
+        <figcaption><b>Step 10</b> · Salary register</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/payroll__bank-transfer-statement.png" target="_blank" rel="noopener"><img src="screenshots/payroll__bank-transfer-statement.png" width="1440" height="900" alt="Bank transfer" loading="lazy"></a>
+        <figcaption><b>Step 11</b> · Bank transfer</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-store-inventory">
+      <span class="group-divider-label">Store &amp; Inventory</span>
+    </div>
+    <section class="module" id="store">
+      <div class="module-head">
+        <span class="module-n">15</span>
+        <div class="module-head-text">
+          <h2>Store &amp; Inventory</h2>
+          <p class="module-summary">Procurement from purchase request to goods receipt, then stock movements, assets, physical verification and a complete ledger.</p>
+        </div>
+        <span class="pill pill-pass">27 steps</span>
+      </div>
+      <div class="module-meta">
+        <span class="meta-chip"><span class="meta-k">Used by</span><span class="meta-v">Admin, Store, HOD</span></span>
+        <span class="meta-chip"><span class="meta-k">Main screen</span><span class="meta-v mono">/store</span></span>
+        <span class="meta-chip"><span class="meta-k">Screenshots</span><span class="meta-v mono">27</span></span>
+      </div>
+      <div class="flow" aria-label="Workflow stages"><span class="meta-k" style="margin-right:4px">Workflow</span><span class="pill">PR</span><span class="arr">→</span><span class="pill">HOD approve</span><span class="arr">→</span><span class="pill">Store verify</span><span class="arr">→</span><span class="pill">PO</span><span class="arr">→</span><span class="pill">Send to vendor</span><span class="arr">→</span><span class="pill">GRN</span><span class="arr">→</span><span class="pill">Stock</span></div>
+      <div class="module-body">
+        <div class="steps-col">
+          <h3 class="col-label">Step-by-step flow</h3>
+          <ol class="steps"><li><b>Store dashboard</b> <span class="mono path">/store</span> — Stock value, stock movements and alerts.</li>
+<li><b>Categories</b> <span class="mono path">/store/categories</span> — Item categories.</li>
+<li><b>Add Category</b> <span class="mono path">/store/categories</span> — Create a category.</li>
+<li><b>Item master</b> <span class="mono path">/store/items</span> — Items with their unit, category and re-order level.</li>
+<li><b>Add Item</b> <span class="mono path">/store/items</span> — Register a stock item.</li>
+<li><b>Vendors</b> <span class="mono path">/store/vendors</span> — The approved suppliers.</li>
+<li><b>Add Vendor</b> <span class="mono path">/store/vendors</span> — Register a supplier.</li>
+<li><b>Purchase requests</b> <span class="mono path">/store/purchase-requests</span> — Submit → the HOD clicks Approve or Reject → the store clicks Verify.</li>
+<li><b>New PR</b> <span class="mono path">/store/purchase-requests</span> — A department asks for items.</li>
+<li><b>Purchase orders</b> <span class="mono path">/store/purchase-orders</span> — Approve, then Send to Vendor. The order is tracked as partially received or received.</li>
+<li><b>New PO</b> <span class="mono path">/store/purchase-orders</span> — Raise a purchase order from an approved request.</li>
+<li><b>Stock receipts (GRN)</b> <span class="mono path">/store/receipts</span> — Goods received against purchase orders.</li>
+<li><b>New GRN</b> <span class="mono path">/store/receipts</span> — Recording a receipt updates stock and the ledger.</li>
+<li><b>Stock issues</b> <span class="mono path">/store/issues</span> — Stock issued to departments.</li>
+<li><b>New Issue</b> <span class="mono path">/store/issues</span> — Issue items.</li>
+<li><b>Stock returns</b> <span class="mono path">/store/returns</span> — Items returned to the store.</li>
+<li><b>New Return</b> <span class="mono path">/store/returns</span> — Record a return.</li>
+<li><b>Stock transfers</b> <span class="mono path">/store/transfers</span> — Pending, in transit, received.</li>
+<li><b>New Transfer</b> <span class="mono path">/store/transfers</span> — Move stock between stores.</li>
+<li><b>Stock adjustments</b> <span class="mono path">/store/adjustments</span> — Damaged, lost or other corrections, each needing approval.</li>
+<li><b>New Adjustment</b> <span class="mono path">/store/adjustments</span> — Correct a discrepancy.</li>
+<li><b>Assets</b> <span class="mono path">/store/assets</span> — The asset register, with who each asset is assigned to and its maintenance.</li>
+<li><b>Add Asset</b> <span class="mono path">/store/assets</span> — Register an asset.</li>
+<li><b>Stock verification</b> <span class="mono path">/store/verification</span> — Physical counts compared with the stock in the system.</li>
+<li><b>New Verification</b> <span class="mono path">/store/verification</span> — Start a count.</li>
+<li><b>Stock ledger</b> <span class="mono path">/store/ledger</span> — Every transaction for every item.</li>
+<li><b>Low stock</b> <span class="mono path">/store/low-stock</span> — Items below their re-order level, so they can be requested again.</li></ol>
+        </div>
+        <div class="shots-col">
+          <h3 class="col-label">Screens</h3>
+          <div class="shots-grid"><figure class="shot">
+        <a href="screenshots/store__store-dashboard.png" target="_blank" rel="noopener"><img src="screenshots/store__store-dashboard.png" width="1440" height="900" alt="Store dashboard" loading="lazy"></a>
+        <figcaption><b>Step 1</b> · Store dashboard</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__store-categories.png" target="_blank" rel="noopener"><img src="screenshots/store__store-categories.png" width="1440" height="900" alt="Categories" loading="lazy"></a>
+        <figcaption><b>Step 2</b> · Categories</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__store-categories-form.png" target="_blank" rel="noopener"><img src="screenshots/store__store-categories-form.png" width="1440" height="900" alt="Add Category" loading="lazy"></a>
+        <figcaption><b>Step 3</b> · Add Category</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__item-master.png" target="_blank" rel="noopener"><img src="screenshots/store__item-master.png" width="1440" height="900" alt="Item master" loading="lazy"></a>
+        <figcaption><b>Step 4</b> · Item master</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__item-master-form.png" target="_blank" rel="noopener"><img src="screenshots/store__item-master-form.png" width="1440" height="900" alt="Add Item" loading="lazy"></a>
+        <figcaption><b>Step 5</b> · Add Item</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__vendors.png" target="_blank" rel="noopener"><img src="screenshots/store__vendors.png" width="1440" height="900" alt="Vendors" loading="lazy"></a>
+        <figcaption><b>Step 6</b> · Vendors</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__vendors-form.png" target="_blank" rel="noopener"><img src="screenshots/store__vendors-form.png" width="1440" height="900" alt="Add Vendor" loading="lazy"></a>
+        <figcaption><b>Step 7</b> · Add Vendor</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__purchase-requests.png" target="_blank" rel="noopener"><img src="screenshots/store__purchase-requests.png" width="1440" height="900" alt="Purchase requests" loading="lazy"></a>
+        <figcaption><b>Step 8</b> · Purchase requests</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__purchase-requests-form.png" target="_blank" rel="noopener"><img src="screenshots/store__purchase-requests-form.png" width="1440" height="900" alt="New PR" loading="lazy"></a>
+        <figcaption><b>Step 9</b> · New PR</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__purchase-orders.png" target="_blank" rel="noopener"><img src="screenshots/store__purchase-orders.png" width="1440" height="900" alt="Purchase orders" loading="lazy"></a>
+        <figcaption><b>Step 10</b> · Purchase orders</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__purchase-orders-form.png" target="_blank" rel="noopener"><img src="screenshots/store__purchase-orders-form.png" width="1440" height="900" alt="New PO" loading="lazy"></a>
+        <figcaption><b>Step 11</b> · New PO</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-receipts-grn.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-receipts-grn.png" width="1440" height="900" alt="Stock receipts (GRN)" loading="lazy"></a>
+        <figcaption><b>Step 12</b> · Stock receipts (GRN)</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-receipts-grn-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-receipts-grn-form.png" width="1440" height="900" alt="New GRN" loading="lazy"></a>
+        <figcaption><b>Step 13</b> · New GRN</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-issues.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-issues.png" width="1440" height="900" alt="Stock issues" loading="lazy"></a>
+        <figcaption><b>Step 14</b> · Stock issues</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-issues-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-issues-form.png" width="1440" height="900" alt="New Issue" loading="lazy"></a>
+        <figcaption><b>Step 15</b> · New Issue</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-returns.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-returns.png" width="1440" height="900" alt="Stock returns" loading="lazy"></a>
+        <figcaption><b>Step 16</b> · Stock returns</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-returns-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-returns-form.png" width="1440" height="900" alt="New Return" loading="lazy"></a>
+        <figcaption><b>Step 17</b> · New Return</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-transfers.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-transfers.png" width="1440" height="900" alt="Stock transfers" loading="lazy"></a>
+        <figcaption><b>Step 18</b> · Stock transfers</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-transfers-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-transfers-form.png" width="1440" height="900" alt="New Transfer" loading="lazy"></a>
+        <figcaption><b>Step 19</b> · New Transfer</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-adjustments.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-adjustments.png" width="1440" height="900" alt="Stock adjustments" loading="lazy"></a>
+        <figcaption><b>Step 20</b> · Stock adjustments</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-adjustments-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-adjustments-form.png" width="1440" height="900" alt="New Adjustment" loading="lazy"></a>
+        <figcaption><b>Step 21</b> · New Adjustment</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__assets.png" target="_blank" rel="noopener"><img src="screenshots/store__assets.png" width="1440" height="900" alt="Assets" loading="lazy"></a>
+        <figcaption><b>Step 22</b> · Assets</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__assets-form.png" target="_blank" rel="noopener"><img src="screenshots/store__assets-form.png" width="1440" height="900" alt="Add Asset" loading="lazy"></a>
+        <figcaption><b>Step 23</b> · Add Asset</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-verification.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-verification.png" width="1440" height="900" alt="Stock verification" loading="lazy"></a>
+        <figcaption><b>Step 24</b> · Stock verification</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-verification-form.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-verification-form.png" width="1440" height="900" alt="New Verification" loading="lazy"></a>
+        <figcaption><b>Step 25</b> · New Verification</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__stock-ledger.png" target="_blank" rel="noopener"><img src="screenshots/store__stock-ledger.png" width="1440" height="900" alt="Stock ledger" loading="lazy"></a>
+        <figcaption><b>Step 26</b> · Stock ledger</figcaption>
+      </figure>
+<figure class="shot">
+        <a href="screenshots/store__low-stock-alert.png" target="_blank" rel="noopener"><img src="screenshots/store__low-stock-alert.png" width="1440" height="900" alt="Low stock" loading="lazy"></a>
+        <figcaption><b>Step 27</b> · Low stock</figcaption>
+      </figure></div>
+        </div>
+      </div>
+    </section>
+    <div class="group-divider" id="grp-journeys">
+      <span class="group-divider-label">How modules connect</span>
+    </div>
+    <section class="module" id="journey-0">
+      <div class="module-head">
+        <span class="module-n">J1</span>
+        <div class="module-head-text">
+          <h2>Student lifecycle</h2>
+          <p class="module-summary">From application to graduation-ready records: the same student record is reused in every module.</p>
+        </div>
+        <span class="pill pill-info">9 stages</span>
+      </div>
+      <div class="module-body single">
+        <div class="steps-col">
+          <h3 class="col-label">End-to-end flow</h3>
+          <ol class="journey-steps"><li><a href="#admissions">Admissions</a> — Apply &amp; admit</li>
+<li><a href="#people">Faculty &amp; Students</a> — Student record</li>
+<li><a href="#academic">Academic Masters</a> — Section</li>
+<li><a href="#timetable">Timetable</a> — Timetable</li>
+<li><a href="#attendance">Attendance</a> — Attendance</li>
+<li><a href="#examinations">Examinations</a> — Exams &amp; results</li>
+<li><a href="#fee">Fee Management</a> — Fees</li>
+<li><a href="#library">Library</a> — Library</li>
+<li><a href="#hostel">Hostel</a> — Hostel</li></ol>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="journey-1">
+      <div class="module-head">
+        <span class="module-n">J2</span>
+        <div class="module-head-text">
+          <h2>Employee lifecycle</h2>
+          <p class="module-summary">From joining to the final settlement, with every month’s pay calculated from attendance, leave and loans.</p>
+        </div>
+        <span class="pill pill-info">7 stages</span>
+      </div>
+      <div class="module-body single">
+        <div class="steps-col">
+          <h3 class="col-label">End-to-end flow</h3>
+          <ol class="journey-steps"><li><a href="#hr">Employees</a> — Join</li>
+<li><a href="#hr">Employees</a> — Attendance</li>
+<li><a href="#leave">Leave, Loans &amp; Exit</a> — Leave</li>
+<li><a href="#leave">Leave, Loans &amp; Exit</a> — Loans</li>
+<li><a href="#payroll">Payroll</a> — Payroll run</li>
+<li><a href="#payroll">Payroll</a> — Payslip</li>
+<li><a href="#leave">Leave, Loans &amp; Exit</a> — Exit &amp; F&amp;F</li></ol>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="journey-2">
+      <div class="module-head">
+        <span class="module-n">J3</span>
+        <div class="module-head-text">
+          <h2>Procurement to stock</h2>
+          <p class="module-summary">A department’s request becomes received stock, with an approval at every stage and a full ledger.</p>
+        </div>
+        <span class="pill pill-info">6 stages</span>
+      </div>
+      <div class="module-body single">
+        <div class="steps-col">
+          <h3 class="col-label">End-to-end flow</h3>
+          <ol class="journey-steps"><li><a href="#store">Store &amp; Inventory</a> — Purchase request</li>
+<li><a href="#store">Store &amp; Inventory</a> — HOD approval</li>
+<li><a href="#store">Store &amp; Inventory</a> — Purchase order</li>
+<li><a href="#store">Store &amp; Inventory</a> — Goods receipt</li>
+<li><a href="#store">Store &amp; Inventory</a> — Issue to dept</li>
+<li><a href="#store">Store &amp; Inventory</a> — Verify &amp; ledger</li></ol>
+        </div>
+      </div>
+    </section>
+    <section class="module" id="journey-3">
+      <div class="module-head">
+        <span class="module-n">J4</span>
+        <div class="module-head-text">
+          <h2>Platform &amp; access</h2>
+          <p class="module-summary">Who can do what: users, roles and permissions decide every menu and every API call.</p>
+        </div>
+        <span class="pill pill-info">5 stages</span>
+      </div>
+      <div class="module-body single">
+        <div class="steps-col">
+          <h3 class="col-label">End-to-end flow</h3>
+          <ol class="journey-steps"><li><a href="#administration">Administration</a> — Create user</li>
+<li><a href="#administration">Administration</a> — Assign role</li>
+<li><a href="#getting-started">Getting Started</a> — Sign in</li>
+<li><a href="#getting-started">Getting Started</a> — Role-based menu</li>
+<li><a href="#administration">Administration</a> — Audit trail</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <p class="note">Screenshots were captured from a demonstration installation with sample data, so records in your installation will differ. Menus depend on your role, so you may not see every screen shown here. Full details are in the Capabilities Document, the HLD and the LLD.</p>
+      <p class="signoff">CMS Workflow Guide · v1.0<br>December 2026</p>
+    </div>
+  </main>
+
+</div>
+</body>
+</html>

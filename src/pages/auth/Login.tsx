@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { BookOpen, Eye, EyeOff, LogIn } from 'lucide-react';
 import { AuthLayout } from '../../layouts/AuthLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { getErrorMessage } from '../../types';
@@ -105,6 +105,19 @@ export function Login() {
           {isLoading ? <Spinner size="sm" /> : <LogIn className="h-4 w-4" />}
           {isLoading ? 'Signing in…' : 'Sign in'}
         </button>
+
+        <div className="border-t border-slate-100 pt-4 text-center">
+          <a
+            href="/docs/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 hover:underline"
+            title="Open the interactive product documentation in a new tab"
+          >
+            <BookOpen className="h-4 w-4" />
+            Documentation
+          </a>
+        </div>
       </form>
     </AuthLayout>
   );
