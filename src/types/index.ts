@@ -296,7 +296,13 @@ export interface ExamSubjectSchedule {
   marks_entered_count: number;
   has_components: boolean;
   components: MarkComponent[];
+  /** Workflow stage of this paper's marks */
+  marks_status?: MarksStatus;
 }
+
+export type MarksStatus =
+  | 'pending' | 'faculty_submitted' | 'hod_verified'
+  | 'hod_rejected' | 'exam_cell_approved' | 'exam_cell_rejected';
 
 export interface Exam {
   id: number;
@@ -318,6 +324,8 @@ export interface Exam {
 }
 
 export interface StudentMarkEntry {
+  /** StudentMark id; 0 when no mark is saved yet */
+  id: number;
   student_id: number;
   enrollment_number: string;
   student_name: string;

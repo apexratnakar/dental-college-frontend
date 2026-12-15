@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMS Test Report — December 2026</title>
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --surface: #ffffff;
+    --surface-sunk: #eef2f3;
+    --ink: #1b2430;
+    --ink-soft: #55606c;
+    --ink-faint: #8893a0;
+    --accent: #0e7c7b;
+    --accent-ink: #0a5f5e;
+    --accent-soft: #e2f3f2;
+    --line: #dde3e6;
+    --line-strong: #c7cfd3;
+    --pass-ink: #146c43;
+    --pass-soft: #e3f5ea;
+    --info-ink: #a97a1f;
+    --info-soft: #faf2e2;
+    --shadow: 0 1px 2px rgba(27,36,48,.05), 0 10px 28px rgba(27,36,48,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151b;
+      --surface: #1a212a;
+      --surface-sunk: #161c23;
+      --ink: #e7ebee;
+      --ink-soft: #a3adb6;
+      --ink-faint: #6b7681;
+      --accent: #35c9c3;
+      --accent-ink: #7fe0db;
+      --accent-soft: #163431;
+      --line: #2a333c;
+      --line-strong: #384250;
+      --pass-ink: #6fd39a;
+      --pass-soft: #163025;
+      --info-ink: #e0af5f;
+      --info-soft: #2b2416;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151b;
+    --surface: #1a212a;
+    --surface-sunk: #161c23;
+    --ink: #e7ebee;
+    --ink-soft: #a3adb6;
+    --ink-faint: #6b7681;
+    --accent: #35c9c3;
+    --accent-ink: #7fe0db;
+    --accent-soft: #163431;
+    --line: #2a333c;
+    --line-strong: #384250;
+    --pass-ink: #6fd39a;
+    --pass-soft: #163025;
+    --info-ink: #e0af5f;
+    --info-soft: #2b2416;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  a { color: inherit; }
+  img { max-width: 100%; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0,1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    gap: 40px;
+    padding: 0 24px 100px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding-top: 48px;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+  .brand-eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 4px;
+  }
+  .brand-title {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 20px;
+  }
+  .nav-group { margin-bottom: 18px; }
+  .nav-group-label {
+    font-size: 10.5px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 6px 10px;
+    font-weight: 600;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface-sunk); color: var(--ink); }
+  .nav-n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .nav-t { flex: 1; }
+  .sidebar .pill { font-size: 9.5px; padding: 1px 6px; }
+
+  /* ---------- Header ---------- */
+  .masthead {
+    padding: 56px 0 32px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 8px;
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+    max-width: 18ch;
+  }
+  .lede {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    max-width: 66ch;
+    margin: 0 0 24px;
+  }
+  .stat-row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .stat .v {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .stat .k {
+    font-size: 11.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+
+  /* ---------- Pills ---------- */
+  .pill {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill-pass { color: var(--pass-ink); background: var(--pass-soft); }
+  .pill-info { color: var(--info-ink); background: var(--info-soft); }
+
+  /* ---------- Group divider ---------- */
+  .group-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 44px;
+    margin-bottom: -8px;
+  }
+  .group-divider-label {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .group-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  /* ---------- Module section ---------- */
+  .module {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 24px;
+  }
+
+  .module-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .module-n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--ink-faint);
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+  .module-head-text { flex: 1; min-width: 0; }
+  .module-head h2 {
+    font-family: "Spectral", ui-serif, Georgia, serif;
+    font-weight: 600;
+    font-size: 25px;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .module-summary { font-size: 14.5px; color: var(--ink-soft); margin: 0; max-width: 58ch; }
+  .module-head .pill { margin-top: 6px; }
+
+  .module-meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 28px; }
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 12px;
+    box-shadow: var(--shadow);
+  }
+  .meta-k { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+  .meta-v { font-size: 12.5px; color: var(--ink-soft); }
+
+  .module-body {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.35fr);
+    gap: 36px;
+    align-items: start;
+  }
+  .col-label {
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+
+  .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { font-size: 14px; color: var(--ink-soft); padding-left: 4px; }
+  .steps li::marker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .shots-grid { display: flex; flex-direction: column; gap: 18px; }
+  .shot {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: var(--shadow);
+  }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+  .shot figcaption { font-size: 12.5px; color: var(--ink-faint); padding: 9px 4px 3px; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-top: 20px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line-strong);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer .note { font-size: 13px; color: var(--ink-faint); max-width: 50ch; }
+  .footer .signoff { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-faint); text-align: right; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; padding-top: 24px; border-bottom: 1px solid var(--line-strong); padding-bottom: 16px; margin-bottom: 8px; }
+    .module-body { grid-template-columns: 1fr; gap: 24px; }
+    h1 { font-size: 30px; max-width: none; }
+  }
+
+  /* ---------- CMS additions ---------- */
+  :root { --fail-ink: #b42318; --fail-soft: #fdecea; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --fail-ink: #ff8a7a; --fail-soft: #3a1d1a; }
+  }
+  :root[data-theme="dark"] { --fail-ink: #ff8a7a; --fail-soft: #3a1d1a; }
+  .pill-fail { color: var(--fail-ink); background: var(--fail-soft); }
+  .stat .v.fail { color: var(--fail-ink); }
+  .steps li b { color: var(--ink); font-weight: 600; }
+  .steps .path { font-size: 12px; color: var(--ink-faint); }
+  .callout { margin-top: 22px; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  .callout ul { margin: 6px 0 0; padding-left: 18px; }
+  .callout-fail { background: var(--fail-soft); color: var(--fail-ink); }
+  .shot video { display: block; width: 100%; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+  .module-body.single { grid-template-columns: minmax(0,1fr); }
+  .finding .module-n { color: var(--fail-ink); }
+
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 18px; }
+  table.t th { text-align: left; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line, #e5e7eb); padding: 8px 10px; white-space: nowrap; }
+  table.t td { border-bottom: 1px solid var(--line, #eef0f3); padding: 8px 10px; vertical-align: top; color: var(--ink-soft); }
+  table.t td.num, table.t th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sev { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .sev-c { background: #fde2e2; color: #9b1c1c; } .sev-h { background: #fdecd8; color: #9a4a06; }
+  .sev-m { background: #fef6d8; color: #7a5a00; } .sev-l { background: #e8eefc; color: #2747a0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 18px; }
+  .flow .arr { color: var(--ink-faint); font-size: 12px; }
+  .shot a { display: block; cursor: zoom-in; }
+  .prose p { font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.6; }
+  table.t td .path { word-break: break-word; font-size: 11.5px; }
+  table.bugs td:nth-child(3), table.bugs td:nth-child(4) { width: 36%; }
+  table.bugs td:nth-child(5) { width: 14%; }
+  .module-body.single .shots-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .module-body.single .shot img { width: 100%; height: auto; }
+  @media (max-width: 900px) { .module-body.single .shots-grid { grid-template-columns: 1fr; } }
+  .prose ul { margin: 0 0 12px; padding-left: 20px; } .prose li { font-size: 14px; color: var(--ink-soft); margin: 3px 0; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar">
+    <p class="brand-eyebrow">College Management System</p>
+    <p class="brand-title">Test Report</p>
+    <div class="nav-group"><p class="nav-group-label">Report</p><a class="nav-item" href="#summary"><span class="nav-n">01</span><span class="nav-t">Summary</span></a><a class="nav-item" href="#bugs"><span class="nav-n">02</span><span class="nav-t">Defects fixed</span></a><a class="nav-item" href="#exam"><span class="nav-n">03</span><span class="nav-t">Examination flow</span></a><a class="nav-item" href="#roles"><span class="nav-n">04</span><span class="nav-t">Every role</span></a><a class="nav-item" href="#journey"><span class="nav-n">05</span><span class="nav-t">End-to-end journey</span></a><a class="nav-item" href="#data"><span class="nav-n">06</span><span class="nav-t">Fresh dataset</span></a><a class="nav-item" href="#accounts"><span class="nav-n">07</span><span class="nav-t">Test accounts</span></a><a class="nav-item" href="#limits"><span class="nav-n">08</span><span class="nav-t">Limitations</span></a><a class="nav-item" href="#rerun"><span class="nav-n">09</span><span class="nav-t">How to rerun</span></a></div>
+  </nav>
+  <main>
+    <header class="masthead">
+      <p class="eyebrow">Quality Report · 15 December 2026</p>
+      <h1>Fresh Data, Full-Role Testing and Fixes</h1>
+      <p class="lede">The database was rebuilt with realistic dental-college data through the application's own workflows. Every module and every role was then tested through the API and the real UI, and the defects found were fixed and retested, including a rebuilt examination flow.</p>
+      <div class="stat-row"><div class="stat"><div class="v">852</div><div class="k">API workflow calls</div></div><div class="stat"><div class="v">1456</div><div class="k">Role × endpoint checks</div></div><div class="stat"><div class="v">317</div><div class="k">UI pages tested</div></div><div class="stat"><div class="v">27</div><div class="k">End-to-end UI steps</div></div><div class="stat"><div class="v">26</div><div class="k">Exam guard checks</div></div><div class="stat"><div class="v">16</div><div class="k">Bugs fixed</div></div></div>
+    </header>
+    
+    <section class="module" id="summary">
+      <div class="module-head">
+        <span class="module-n">01</span>
+        <div class="module-head-text"><h2>Summary</h2><p class="module-summary">What was done, and the outcome of each test layer.</p></div>
+        <span class="pill pill-pass">All passing</span>
+      </div>
+      
+      <div class="module-body single"><div class="steps-col prose">
+        <p>The local database <span class="mono">schoolmgmt</span> was backed up and cleared. It was then rebuilt with fictional but realistic data for a dental college offering BDS and MDS: Indian names, DCI first- and second-year subjects, standard dental textbooks and realistic fees and salaries. Every record was created <b>through the API, logged in as the role that does that job in real life</b>: the receptionist registers applicants, faculty enter marks, the HOD verifies, the exam cell approves and the principal publishes. That way every workflow was exercised with its own validation and permissions.</p>
+        <ul>
+          <li><b>Seeding as workflow test:</b> 852 API calls across all modules, 0 failed after the fixes below.</li>
+          <li><b>Exam flow:</b> rebuilt. 26/26 guard checks behave correctly, and IA-1 was published for 10 students (7 passed, 3 failed).</li>
+          <li><b>Every role, API:</b> 13 accounts × 112 endpoints = 1456 checks, with 0 server errors. Access matches each role's permissions.</li>
+          <li><b>Every role, UI:</b> each account signed in through the login page and opened every page in its menu: 317 page visits, 0 with errors (failed API calls, JavaScript errors or error banners).</li>
+          <li><b>New student, end to end:</b> application → documents → merit list → counselling → admission → first sign-in and password change → every portal page → fee payment, library, hostel, admit card. In the same run, a second-year exam was finished entirely in the UI: 27/27 steps passed.</li>
+          <li><b>16 defects fixed</b> (1 critical, 8 high); details in section 02.</li>
+        </ul>
+        <div class="callout"><p>Only the local database was reset. The live server was not touched. The backup is at <span class="mono">D:\cms-db-backups\schoolmgmt_before_reset_20261215_1132.sql</span>.</p></div>
+      </div></div>
+    </section>
+    <section class="module" id="bugs">
+      <div class="module-head">
+        <span class="module-n">02</span>
+        <div class="module-head-text"><h2>Defects found and fixed</h2><p class="module-summary">Found by the workflow seeding, the role sweeps and the UI journeys. Each was fixed and retested in the final run.</p></div>
+        <span class="pill pill-fail">16 fixed</span>
+      </div>
+      <div class="module-body single"><div class="steps-col"><table class="t bugs"><thead><tr><th class="">Severity</th><th class="">Module</th><th class="">Problem</th><th class="">Fix</th><th class="">Where</th></tr></thead><tbody><tr><td class=""><span class="sev sev-c">Critical</span></td><td class="">Payroll</td><td class="">Basic Pay was paid as ₹0: the run used the salary structure&#x27;s placeholder value instead of the employee&#x27;s own basic, so gross and net pay were far too low (e.g. ₹55,600 gross instead of ₹2,05,600).</td><td class="">The BASIC component now pays the employee&#x27;s basic. Verified: gross ₹2,05,600, deductions ₹18,200, net ₹1,87,400.</td><td class=""><span class="mono path">cmsapi/app/repositories/payroll.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Examinations</td><td class="">Marks entry had no checks: marks could exceed the maximum, be entered while the exam was a draft or already published, and be saved for students who were not registered for the paper.</td><td class="">Marks are accepted only while the exam is open or closed, only between 0 and the paper (or component) maximum, and only for registered, eligible students.</td><td class=""><span class="mono path">cmsapi/app/api/v1/examinations.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Examinations</td><td class="">Verification steps could run in any order: the HOD could verify before the faculty submitted, the exam cell could approve before the HOD, and submitted marks could still be edited.</td><td class="">Enforced order: faculty submits → HOD verifies → exam cell approves. Marks lock on submission and unlock only when returned. A rejection needs a reason, and a resubmission starts a fresh verification round.</td><td class=""><span class="mono path">examinations.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Examinations</td><td class="">Results could be published without any verification and while mark corrections were pending.</td><td class="">Publishing now needs every paper approved by the exam cell and no pending corrections. An approved correction after publishing refreshes the stored result.</td><td class=""><span class="mono path">examinations.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Examinations</td><td class="">Component-marked papers (theory + practical + viva) could never be submitted (&quot;No marks entered&quot;) or corrected, because totals were never stored.</td><td class="">Component marks now roll up into the paper total automatically, and corrections on a component update the total.</td><td class=""><span class="mono path">examinations.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Examinations (UI)</td><td class="">Students could not be registered for an exam from the UI: the Registrations tab said &quot;use the Bulk Register button&quot;, but there was no such button.</td><td class="">Added a &quot;Bulk Register Students&quot; button, which registers every active student of the exam&#x27;s course and year.</td><td class=""><span class="mono path">cms/src/pages/examinations/ExamDetailPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Curriculum</td><td class="">Creating or listing a curriculum failed with a server error (500) because the model had no faculty relationship, which broke the whole module.</td><td class="">Added the missing relationship.</td><td class=""><span class="mono path">cmsapi/app/models/academic.py</span></td></tr><tr><td class=""><span class="sev sev-h">High</span></td><td class="">Curriculum</td><td class="">Logging syllabus coverage always failed (500): the API stored a user id in a faculty column and passed the wrong argument. It also had no permission check, so any logged-in user, including students, could call it.</td><td class="">Records the faculty member&#x27;s id and requires the curriculum:coverage permission.</td><td class=""><span class="mono path">cmsapi/app/api/v1/curriculum.py</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Examinations (UI)</td><td class="">Errors from save, submit, verify and publish were swallowed silently. The paper&#x27;s stage was not shown, inputs stayed editable after submission, and &quot;Submit&quot; discarded unsaved edits.</td><td class="">Added error messages, a stage badge for each paper and locked inputs with the reason shown. Submit now saves first. Each action is shown only to roles that can perform it.</td><td class=""><span class="mono path">ExamDetailPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Examinations (UI)</td><td class="">No screen could raise a mark correction request, so the corrections workflow could not start.</td><td class="">Added a &quot;Request a mark correction&quot; form (paper, student, component, corrected marks, reason) to the Corrections tab.</td><td class=""><span class="mono path">ExamDetailPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Examinations</td><td class="">Eligibility was ignored: students marked ineligible still appeared in marks entry and results, and staff could print admit cards for unregistered or ineligible students.</td><td class="">Once registrations exist, only eligible registered students sit the paper. Admit cards are refused for unregistered or ineligible students.</td><td class=""><span class="mono path">repositories/examination.py, examinations.py</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Library</td><td class="">Configured fine rules were never applied, so a book returned 6 days late was charged ₹0. The UI hard-coded ₹2/day, and leaving the fine blank blocked the form.</td><td class="">When no fine is entered, the API applies the active fine rules (tiered per day, by member type). Verified: ₹12 for 6 days. The form accepts a blank fine and explains the rule.</td><td class=""><span class="mono path">api/v1/library.py, LibraryIssuesPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Admissions (UI)</td><td class="">The Admit dialog listed sections from every year: Year 1, 2 and 3 sections are all called &quot;A&quot;, so a fresher could be placed in a second-year section.</td><td class="">Lists only sections of the applicant&#x27;s year, labelled &quot;Year 1 – Section A&quot;.</td><td class=""><span class="mono path">AdmissionDetailPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-m">Medium</span></td><td class="">Accounts</td><td class="">No user could change their own password: the API existed but no screen used it. The admission screen also claimed a password change was forced on first login, which it is not.</td><td class="">Added &quot;Change Password&quot; to the user menu (signs the user out afterwards) and corrected the admission notice.</td><td class=""><span class="mono path">ChangePasswordModal.tsx, AdminLayout.tsx</span></td></tr><tr><td class=""><span class="sev sev-l">Low</span></td><td class="">Admissions (UI)</td><td class="">Workflow buttons were shown to roles that could not use them: the Receptionist saw &quot;Admit&quot; and the Principal saw &quot;Add to Merit List&quot;, and both got a permission error.</td><td class="">Buttons are shown according to the user&#x27;s permissions.</td><td class=""><span class="mono path">AdmissionDetailPage.tsx</span></td></tr><tr><td class=""><span class="sev sev-l">Low</span></td><td class="">Access</td><td class="">The Receptionist&#x27;s menu showed a Faculty page that always returned a permission error.</td><td class="">The Faculty page is now shown only to academic administration (Admin, Principal, Vice Principal).</td><td class=""><span class="mono path">cms/src/app/access.ts</span></td></tr></tbody></table></div></div>
+    </section>
+    <section class="module" id="exam">
+      <div class="module-head">
+        <span class="module-n">03</span>
+        <div class="module-head-text"><h2>Examination flow (rebuilt)</h2><p class="module-summary">How a paper now moves from marks entry to a published result, and the checks that keep it in order.</p></div>
+        <span class="pill pill-pass">26/26 checks</span>
+      </div>
+      
+      <div class="module-body single"><div class="steps-col prose">
+        <div class="flow"><span class="pill">Draft</span><span class="arr">→</span><span class="pill">Open (register, admit cards)</span><span class="arr">→</span><span class="pill">Closed</span><span class="arr">→</span><span class="pill">Faculty enters &amp; submits marks</span><span class="arr">→</span><span class="pill">HOD verifies</span><span class="arr">→</span><span class="pill">Exam cell approves</span><span class="arr">→</span><span class="pill">Principal publishes</span><span class="arr">→</span><span class="pill">Student sees result &amp; report card</span></div>
+        <p>A rejection by the HOD or the exam cell needs a reason and returns the paper to the faculty, who corrects it and resubmits. After approval, a mark can change only through a correction request that the exam cell reviews. Publishing waits until every paper is approved and no correction is pending.</p>
+        <p><b>Exams in the dataset:</b> BDS I IA-1 (published, with a theory + practical + viva paper, one HOD rejection and resubmission, and one approved correction); BDS I IA-2 (open, admit cards issued, one student ineligible for attendance shortage); BDS II IA-1 (finished and published in the UI test); MDS OMFS Part I (draft).</p>
+        <table class="t"><thead><tr><th class="">#</th><th class="">Check (each must be refused or must hold)</th><th class="">Result</th></tr></thead><tbody><tr><td class="">1</td><td class="">Marks entry refused while exam is draft</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">2</td><td class="">Publishing a draft exam is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">3</td><td class="">Registering a 2nd-year student for a 1st-year exam is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">4</td><td class="">Tutor (no marks-entry permission) refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">5</td><td class="">Student cannot read the marks register</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">6</td><td class="">Marks above the maximum are refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">7</td><td class="">Marks for a student not registered for the paper are refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">8</td><td class="">Single-mark entry refused on a component-marked paper</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">9</td><td class="">BDS101: submitting with marks missing is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">10</td><td class="">BDS102: submitting with marks missing is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">11</td><td class="">BDS104: submitting with marks missing is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">12</td><td class="">Component marks above the component maximum are refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">13</td><td class="">Component marks roll up into the paper total (Theory+Practical+Viva)</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">14</td><td class="">HOD cannot verify before the faculty submits</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">15</td><td class="">Submitted marks are locked for editing</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">16</td><td class="">Exam cell cannot approve before HOD verification</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">17</td><td class="">HOD rejection without a reason is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">18</td><td class="">Publishing before exam-cell approval is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">19</td><td class="">A second pending correction for the same mark is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">20</td><td class="">Publishing with a pending correction is refused</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">21</td><td class="">Approved correction updates the component and the paper total</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">22</td><td class="">Results hidden from students before publishing</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">23</td><td class="">Student sees the published result</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">24</td><td class="">Marks are frozen after publishing</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">25</td><td class="">No admit card for a student marked ineligible (attendance shortage)</td><td class=""><span class="pill pill-pass">Pass</span></td></tr><tr><td class="">26</td><td class="">Student sees the upcoming open exam</td><td class=""><span class="pill pill-pass">Pass</span></td></tr></tbody></table>
+      </div></div>
+    </section>
+    <section class="module" id="roles">
+      <div class="module-head">
+        <span class="module-n">04</span>
+        <div class="module-head-text"><h2>Every role tested</h2><p class="module-summary">One account per role signed in through the UI and opened every page in its menu. The same accounts called every API list endpoint.</p></div>
+        <span class="pill pill-pass">0 issues</span>
+      </div>
+      
+      <div class="module-body single"><div class="steps-col">
+        <table class="t"><thead><tr><th class="">Role</th><th class="">Login</th><th class="num">Pages opened</th><th class="">UI result</th><th class="num">API allowed</th><th class="num">API denied</th><th class="">Server errors</th></tr></thead><tbody><tr><td class="">Super Admin</td><td class=""><span class="mono">superadmin@dentalcollege.edu</span></td><td class="num">70</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">88</td><td class="num">20</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Admin</td><td class=""><span class="mono">admin@dentalcollege.edu</span></td><td class="num">74</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">96</td><td class="num">12</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Principal</td><td class=""><span class="mono">principal@dentalcollege.edu</span></td><td class="num">47</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">94</td><td class="num">14</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Vice Principal</td><td class=""><span class="mono">viceprincipal@dentalcollege.edu</span></td><td class="num">27</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">54</td><td class="num">56</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Professor</td><td class=""><span class="mono">omfs.hod@dentalcollege.edu</span></td><td class="num">14</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">37</td><td class="num">75</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Assistant Professor</td><td class=""><span class="mono">kavya.nair@dentalcollege.edu</span></td><td class="num">14</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">37</td><td class="num">75</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Tutor</td><td class=""><span class="mono">nikhil.bhat@dentalcollege.edu</span></td><td class="num">10</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">29</td><td class="num">83</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Student</td><td class=""><span class="mono">ananya.iyer@student.dentalcollege.edu</span></td><td class="num">9</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">15</td><td class="num">96</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Librarian</td><td class=""><span class="mono">librarian@dentalcollege.edu</span></td><td class="num">12</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">23</td><td class="num">89</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Warden</td><td class=""><span class="mono">warden@dentalcollege.edu</span></td><td class="num">11</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">24</td><td class="num">87</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Receptionist</td><td class=""><span class="mono">reception@dentalcollege.edu</span></td><td class="num">9</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">24</td><td class="num">87</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Guard</td><td class=""><span class="mono">guard@dentalcollege.edu</span></td><td class="num">8</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">20</td><td class="num">91</td><td class=""><span class="pill pill-pass">0</span></td></tr><tr><td class="">Invigilator</td><td class=""><span class="mono">invigilator@dentalcollege.edu</span></td><td class="num">12</td><td class=""><span class="pill pill-pass">0 issues</span></td><td class="num">32</td><td class="num">80</td><td class=""><span class="pill pill-pass">0</span></td></tr></tbody></table>
+        <p class="note">"API denied" counts endpoints the role is correctly refused (HTTP 403), such as a librarian calling payroll. A page passes when it loads with no failed API call, no JavaScript error and no error message.</p>
+      </div></div>
+      <div class="module-body single"><div class="shots-col"><h3 class="col-label">Each role's dashboard</h3><div class="shots-grid"><figure class="shot"><a href="test-report/role_super_admin.jpg" target="_blank" rel="noopener"><img src="test-report/role_super_admin.jpg" width="1280" height="800" alt="&lt;b&gt;Super Admin&lt;/b&gt; · 70 pages in menu" loading="lazy"></a><figcaption><b>Super Admin</b> · 70 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_admin.jpg" target="_blank" rel="noopener"><img src="test-report/role_admin.jpg" width="1280" height="800" alt="&lt;b&gt;Admin&lt;/b&gt; · 74 pages in menu" loading="lazy"></a><figcaption><b>Admin</b> · 74 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_principal.jpg" target="_blank" rel="noopener"><img src="test-report/role_principal.jpg" width="1280" height="800" alt="&lt;b&gt;Principal&lt;/b&gt; · 47 pages in menu" loading="lazy"></a><figcaption><b>Principal</b> · 47 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_vice_principal.jpg" target="_blank" rel="noopener"><img src="test-report/role_vice_principal.jpg" width="1280" height="800" alt="&lt;b&gt;Vice Principal&lt;/b&gt; · 27 pages in menu" loading="lazy"></a><figcaption><b>Vice Principal</b> · 27 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_professor.jpg" target="_blank" rel="noopener"><img src="test-report/role_professor.jpg" width="1280" height="800" alt="&lt;b&gt;Professor&lt;/b&gt; · 14 pages in menu" loading="lazy"></a><figcaption><b>Professor</b> · 14 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_assistant_professor.jpg" target="_blank" rel="noopener"><img src="test-report/role_assistant_professor.jpg" width="1280" height="800" alt="&lt;b&gt;Assistant Professor&lt;/b&gt; · 14 pages in menu" loading="lazy"></a><figcaption><b>Assistant Professor</b> · 14 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_tutor.jpg" target="_blank" rel="noopener"><img src="test-report/role_tutor.jpg" width="1280" height="800" alt="&lt;b&gt;Tutor&lt;/b&gt; · 10 pages in menu" loading="lazy"></a><figcaption><b>Tutor</b> · 10 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_student.jpg" target="_blank" rel="noopener"><img src="test-report/role_student.jpg" width="1280" height="800" alt="&lt;b&gt;Student&lt;/b&gt; · 9 pages in menu" loading="lazy"></a><figcaption><b>Student</b> · 9 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_librarian.jpg" target="_blank" rel="noopener"><img src="test-report/role_librarian.jpg" width="1280" height="800" alt="&lt;b&gt;Librarian&lt;/b&gt; · 12 pages in menu" loading="lazy"></a><figcaption><b>Librarian</b> · 12 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_warden.jpg" target="_blank" rel="noopener"><img src="test-report/role_warden.jpg" width="1280" height="800" alt="&lt;b&gt;Warden&lt;/b&gt; · 11 pages in menu" loading="lazy"></a><figcaption><b>Warden</b> · 11 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_receptionist.jpg" target="_blank" rel="noopener"><img src="test-report/role_receptionist.jpg" width="1280" height="800" alt="&lt;b&gt;Receptionist&lt;/b&gt; · 9 pages in menu" loading="lazy"></a><figcaption><b>Receptionist</b> · 9 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_guard.jpg" target="_blank" rel="noopener"><img src="test-report/role_guard.jpg" width="1280" height="800" alt="&lt;b&gt;Guard&lt;/b&gt; · 8 pages in menu" loading="lazy"></a><figcaption><b>Guard</b> · 8 pages in menu</figcaption></figure><figure class="shot"><a href="test-report/role_invigilator.jpg" target="_blank" rel="noopener"><img src="test-report/role_invigilator.jpg" width="1280" height="800" alt="&lt;b&gt;Invigilator&lt;/b&gt; · 12 pages in menu" loading="lazy"></a><figcaption><b>Invigilator</b> · 12 pages in menu</figcaption></figure></div></div></div>
+    </section>
+    <section class="module" id="journey">
+      <div class="module-head">
+        <span class="module-n">05</span>
+        <div class="module-head-text"><h2>New student and exam, end to end in the UI</h2><p class="module-summary">Run through the real screens, logged in as each person involved.</p></div>
+        <span class="pill pill-pass">27/27 steps</span>
+      </div>
+      
+      <div class="module-body single"><div class="steps-col"><table class="t"><thead><tr><th class="">#</th><th class="">Who</th><th class="">Step</th><th class="">Result</th><th class="">Observed</th></tr></thead><tbody><tr><td class="">1</td><td class="">Receptionist</td><td class="">Create a new BDS application</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">2</td><td class="">Receptionist</td><td class="">Mark documents submitted and verified</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">Admit button correctly hidden for receptionist</td></tr><tr><td class="">3</td><td class="">Admin</td><td class="">Merit-list and counsel the applicant</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">4</td><td class="">Principal</td><td class="">Admit to Year 1 Section A and get credentials</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">section list: No section | Year 1 â€“ Section A; temp password issued (12 chars, starts t!)</td></tr><tr><td class="">5</td><td class="">New student</td><td class="">First sign-in with the temporary password, then change it</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">password changed, signed out</td></tr><tr><td class="">6</td><td class="">New student</td><td class="">Open Dashboard</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">7</td><td class="">New student</td><td class="">Open My Profile</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">8</td><td class="">New student</td><td class="">Open My Timetable</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">9</td><td class="">New student</td><td class="">Open My Attendance</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">10</td><td class="">New student</td><td class="">Open My Exams (before registration)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">11</td><td class="">New student</td><td class="">Open My Results</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">12</td><td class="">New student</td><td class="">Open My Fees</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">13</td><td class="">New student</td><td class="">Open My Library</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">14</td><td class="">New student</td><td class="">Open My Hostel</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">15</td><td class="">Admin</td><td class="">Bulk-register students for IA-2 (new button)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">1 students registered.</td></tr><tr><td class="">16</td><td class="">New student</td><td class="">Download IA-2 admit card from My Exams</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">downloaded admit_card_BDS_I_Year_-_Second_Internal_Assessment.pdf</td></tr><tr><td class="">17</td><td class="">Receptionist</td><td class="">Record the new student&#x27;s tuition fee (UI)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">Rs 3,85,000 recorded by NEFT</td></tr><tr><td class="">18</td><td class="">New student</td><td class="">Open My Fees (after payment)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">19</td><td class="">New student</td><td class="">Open My Library (book issued)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">20</td><td class="">New student</td><td class="">Open My Hostel (room allocated)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">21</td><td class="">New student</td><td class="">Open Dashboard (campus check-in)</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">22</td><td class="">Asst Prof (Kavya Nair)</td><td class="">Complete BDS201 marks and submit for verification</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">inputs locked after submission</td></tr><tr><td class="">23</td><td class="">HOD (Prof. Narayanan)</td><td class="">Reject without reason shows an error</td><td class=""><span class="pill pill-pass">Pass</span></td><td class="">error message displayed</td></tr><tr><td class="">24</td><td class="">HOD (Prof. Narayanan)</td><td class="">Verify all three papers</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">25</td><td class="">Exam Cell (Admin)</td><td class="">Approve all papers</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">26</td><td class="">Principal</td><td class="">Publish results</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr><tr><td class="">27</td><td class="">Student (BDS II)</td><td class="">Sees the published result in My Results</td><td class=""><span class="pill pill-pass">Pass</span></td><td class=""></td></tr></tbody></table></div></div>
+      <div class="module-body single"><div class="shots-col"><h3 class="col-label">Screens</h3><div class="shots-grid"><figure class="shot"><a href="test-report/journey_01.jpg" target="_blank" rel="noopener"><img src="test-report/journey_01.jpg" width="1280" height="800" alt="&lt;b&gt;Step 1&lt;/b&gt; · Receptionist: Create a new BDS application" loading="lazy"></a><figcaption><b>Step 1</b> · Receptionist: Create a new BDS application</figcaption></figure><figure class="shot"><a href="test-report/journey_02.jpg" target="_blank" rel="noopener"><img src="test-report/journey_02.jpg" width="1280" height="800" alt="&lt;b&gt;Step 2&lt;/b&gt; · Receptionist: Mark documents submitted and verified" loading="lazy"></a><figcaption><b>Step 2</b> · Receptionist: Mark documents submitted and verified</figcaption></figure><figure class="shot"><a href="test-report/journey_03.jpg" target="_blank" rel="noopener"><img src="test-report/journey_03.jpg" width="1280" height="800" alt="&lt;b&gt;Step 3&lt;/b&gt; · Admin: Merit-list and counsel the applicant" loading="lazy"></a><figcaption><b>Step 3</b> · Admin: Merit-list and counsel the applicant</figcaption></figure><figure class="shot"><a href="test-report/journey_04.jpg" target="_blank" rel="noopener"><img src="test-report/journey_04.jpg" width="1280" height="800" alt="&lt;b&gt;Step 4&lt;/b&gt; · Principal: Admit to Year 1 Section A and get credentials" loading="lazy"></a><figcaption><b>Step 4</b> · Principal: Admit to Year 1 Section A and get credentials</figcaption></figure><figure class="shot"><a href="test-report/journey_05.jpg" target="_blank" rel="noopener"><img src="test-report/journey_05.jpg" width="1280" height="800" alt="&lt;b&gt;Step 5&lt;/b&gt; · New student: First sign-in with the temporary password, then change it" loading="lazy"></a><figcaption><b>Step 5</b> · New student: First sign-in with the temporary password, then change it</figcaption></figure><figure class="shot"><a href="test-report/journey_06.jpg" target="_blank" rel="noopener"><img src="test-report/journey_06.jpg" width="1280" height="800" alt="&lt;b&gt;Step 6&lt;/b&gt; · New student: Open Dashboard" loading="lazy"></a><figcaption><b>Step 6</b> · New student: Open Dashboard</figcaption></figure><figure class="shot"><a href="test-report/journey_07.jpg" target="_blank" rel="noopener"><img src="test-report/journey_07.jpg" width="1280" height="800" alt="&lt;b&gt;Step 7&lt;/b&gt; · New student: Open My Profile" loading="lazy"></a><figcaption><b>Step 7</b> · New student: Open My Profile</figcaption></figure><figure class="shot"><a href="test-report/journey_08.jpg" target="_blank" rel="noopener"><img src="test-report/journey_08.jpg" width="1280" height="800" alt="&lt;b&gt;Step 8&lt;/b&gt; · New student: Open My Timetable" loading="lazy"></a><figcaption><b>Step 8</b> · New student: Open My Timetable</figcaption></figure><figure class="shot"><a href="test-report/journey_09.jpg" target="_blank" rel="noopener"><img src="test-report/journey_09.jpg" width="1280" height="800" alt="&lt;b&gt;Step 9&lt;/b&gt; · New student: Open My Attendance" loading="lazy"></a><figcaption><b>Step 9</b> · New student: Open My Attendance</figcaption></figure><figure class="shot"><a href="test-report/journey_10.jpg" target="_blank" rel="noopener"><img src="test-report/journey_10.jpg" width="1280" height="800" alt="&lt;b&gt;Step 10&lt;/b&gt; · New student: Open My Exams (before registration)" loading="lazy"></a><figcaption><b>Step 10</b> · New student: Open My Exams (before registration)</figcaption></figure><figure class="shot"><a href="test-report/journey_11.jpg" target="_blank" rel="noopener"><img src="test-report/journey_11.jpg" width="1280" height="800" alt="&lt;b&gt;Step 11&lt;/b&gt; · New student: Open My Results" loading="lazy"></a><figcaption><b>Step 11</b> · New student: Open My Results</figcaption></figure><figure class="shot"><a href="test-report/journey_12.jpg" target="_blank" rel="noopener"><img src="test-report/journey_12.jpg" width="1280" height="800" alt="&lt;b&gt;Step 12&lt;/b&gt; · New student: Open My Fees" loading="lazy"></a><figcaption><b>Step 12</b> · New student: Open My Fees</figcaption></figure><figure class="shot"><a href="test-report/journey_13.jpg" target="_blank" rel="noopener"><img src="test-report/journey_13.jpg" width="1280" height="800" alt="&lt;b&gt;Step 13&lt;/b&gt; · New student: Open My Library" loading="lazy"></a><figcaption><b>Step 13</b> · New student: Open My Library</figcaption></figure><figure class="shot"><a href="test-report/journey_14.jpg" target="_blank" rel="noopener"><img src="test-report/journey_14.jpg" width="1280" height="800" alt="&lt;b&gt;Step 14&lt;/b&gt; · New student: Open My Hostel" loading="lazy"></a><figcaption><b>Step 14</b> · New student: Open My Hostel</figcaption></figure><figure class="shot"><a href="test-report/journey_15.jpg" target="_blank" rel="noopener"><img src="test-report/journey_15.jpg" width="1280" height="800" alt="&lt;b&gt;Step 15&lt;/b&gt; · Admin: Bulk-register students for IA-2 (new button)" loading="lazy"></a><figcaption><b>Step 15</b> · Admin: Bulk-register students for IA-2 (new button)</figcaption></figure><figure class="shot"><a href="test-report/journey_16.jpg" target="_blank" rel="noopener"><img src="test-report/journey_16.jpg" width="1280" height="800" alt="&lt;b&gt;Step 16&lt;/b&gt; · New student: Download IA-2 admit card from My Exams" loading="lazy"></a><figcaption><b>Step 16</b> · New student: Download IA-2 admit card from My Exams</figcaption></figure><figure class="shot"><a href="test-report/journey_17.jpg" target="_blank" rel="noopener"><img src="test-report/journey_17.jpg" width="1280" height="800" alt="&lt;b&gt;Step 17&lt;/b&gt; · Receptionist: Record the new student&amp;#x27;s tuition fee (UI)" loading="lazy"></a><figcaption><b>Step 17</b> · Receptionist: Record the new student&#x27;s tuition fee (UI)</figcaption></figure><figure class="shot"><a href="test-report/journey_18.jpg" target="_blank" rel="noopener"><img src="test-report/journey_18.jpg" width="1280" height="800" alt="&lt;b&gt;Step 18&lt;/b&gt; · New student: Open My Fees (after payment)" loading="lazy"></a><figcaption><b>Step 18</b> · New student: Open My Fees (after payment)</figcaption></figure><figure class="shot"><a href="test-report/journey_19.jpg" target="_blank" rel="noopener"><img src="test-report/journey_19.jpg" width="1280" height="800" alt="&lt;b&gt;Step 19&lt;/b&gt; · New student: Open My Library (book issued)" loading="lazy"></a><figcaption><b>Step 19</b> · New student: Open My Library (book issued)</figcaption></figure><figure class="shot"><a href="test-report/journey_20.jpg" target="_blank" rel="noopener"><img src="test-report/journey_20.jpg" width="1280" height="800" alt="&lt;b&gt;Step 20&lt;/b&gt; · New student: Open My Hostel (room allocated)" loading="lazy"></a><figcaption><b>Step 20</b> · New student: Open My Hostel (room allocated)</figcaption></figure><figure class="shot"><a href="test-report/journey_21.jpg" target="_blank" rel="noopener"><img src="test-report/journey_21.jpg" width="1280" height="800" alt="&lt;b&gt;Step 21&lt;/b&gt; · New student: Open Dashboard (campus check-in)" loading="lazy"></a><figcaption><b>Step 21</b> · New student: Open Dashboard (campus check-in)</figcaption></figure><figure class="shot"><a href="test-report/journey_22.jpg" target="_blank" rel="noopener"><img src="test-report/journey_22.jpg" width="1280" height="800" alt="&lt;b&gt;Step 22&lt;/b&gt; · Asst Prof (Kavya Nair): Complete BDS201 marks and submit for verification" loading="lazy"></a><figcaption><b>Step 22</b> · Asst Prof (Kavya Nair): Complete BDS201 marks and submit for verification</figcaption></figure><figure class="shot"><a href="test-report/journey_23.jpg" target="_blank" rel="noopener"><img src="test-report/journey_23.jpg" width="1280" height="800" alt="&lt;b&gt;Step 23&lt;/b&gt; · HOD (Prof. Narayanan): Reject without reason shows an error" loading="lazy"></a><figcaption><b>Step 23</b> · HOD (Prof. Narayanan): Reject without reason shows an error</figcaption></figure><figure class="shot"><a href="test-report/journey_24.jpg" target="_blank" rel="noopener"><img src="test-report/journey_24.jpg" width="1280" height="800" alt="&lt;b&gt;Step 24&lt;/b&gt; · HOD (Prof. Narayanan): Verify all three papers" loading="lazy"></a><figcaption><b>Step 24</b> · HOD (Prof. Narayanan): Verify all three papers</figcaption></figure><figure class="shot"><a href="test-report/journey_25.jpg" target="_blank" rel="noopener"><img src="test-report/journey_25.jpg" width="1280" height="800" alt="&lt;b&gt;Step 25&lt;/b&gt; · Exam Cell (Admin): Approve all papers" loading="lazy"></a><figcaption><b>Step 25</b> · Exam Cell (Admin): Approve all papers</figcaption></figure><figure class="shot"><a href="test-report/journey_26.jpg" target="_blank" rel="noopener"><img src="test-report/journey_26.jpg" width="1280" height="800" alt="&lt;b&gt;Step 26&lt;/b&gt; · Principal: Publish results" loading="lazy"></a><figcaption><b>Step 26</b> · Principal: Publish results</figcaption></figure><figure class="shot"><a href="test-report/journey_27.jpg" target="_blank" rel="noopener"><img src="test-report/journey_27.jpg" width="1280" height="800" alt="&lt;b&gt;Step 27&lt;/b&gt; · Student (BDS II): Sees the published result in My Results" loading="lazy"></a><figcaption><b>Step 27</b> · Student (BDS II): Sees the published result in My Results</figcaption></figure></div></div></div>
+    </section>
+    <section class="module" id="data">
+      <div class="module-head">
+        <span class="module-n">06</span>
+        <div class="module-head-text"><h2>Fresh dataset</h2><p class="module-summary">Fictional institution and people; real DCI subjects and standard textbooks. Counts are from the database after testing.</p></div>
+        <span class="pill pill-info">Local DB</span>
+      </div>
+      <div class="module-body single"><div class="steps-col"><table class="t"><thead><tr><th class="">Area</th><th class="">What is in it</th></tr></thead><tbody><tr><td class="">Organisation &amp; academics</td><td class="">1 institution profile, 2 sessions (2025-26, 2026-27 current), 4 courses (BDS, MDS OMFS / Prosthodontics / Orthodontics), 4 sections, 14 DCI subjects</td></tr><tr><td class="">People</td><td class="">34 logins, 16 employees in 12 departments, 8 faculty profiles, 19 students</td></tr><tr><td class="">Admissions</td><td class="">22 applications: 19 admitted (including the new student created in the UI test), 1 merit-listed, 1 documents submitted, 1 rejected</td></tr><tr><td class="">Timetable &amp; curriculum</td><td class="">5 rooms, 7 time slots, 11 faculty allocations, 17 weekly slots, 4 curricula with 19 coverage entries</td></tr><tr><td class="">Attendance</td><td class="">42 class sessions with 420 student marks (23 Nov – 14 Dec 2026), 194 staff attendance days, staff and student self check-ins</td></tr><tr><td class="">Examinations</td><td class="">4 exams, 12 papers, 58 marks + 30 component marks, 27 registrations, 16 published results</td></tr><tr><td class="">Fees</td><td class="">8 fee structures, 55 payments (NEFT, UPI, DD, cheque; some in instalments, some pending)</td></tr><tr><td class="">Library</td><td class="">20 standard dental texts (76 copies), 21 members, 18 issues, 1 late return with fine, 1 renewal, 1 reservation</td></tr><tr><td class="">Hostel</td><td class="">2 hostels, 16 rooms, 15 allocations, 28 hostel fee records, leave, visitor, complaint and night attendance</td></tr><tr><td class="">HR</td><td class="">5 leave types, 48 balances, 3 leave applications (approved / rejected / pending), 2 loans, 1 advance, 1 resignation with settlement</td></tr><tr><td class="">Payroll</td><td class="">6 salary components, 1 structure, 16 salary assignments, November 2026 run: calculated → reviewed → approved → 16 payslips → paid</td></tr><tr><td class="">Store</td><td class="">2 stores, 3 vendors, 9 items, purchase request → PO → goods receipt, issue, return, transfer, adjustment, 2 assets, stock verification</td></tr></tbody></table><table class="t"><thead><tr><th class="">Workflow phase</th><th class="num">API calls</th><th class="num">Succeeded</th><th class="">Performed by</th></tr></thead><tbody><tr><td class="">Organisation, academics, HR records, logins, faculty, admissions</td><td class="num">281</td><td class="num">281</td><td class="">Admin, Principal, Receptionist, Super Admin</td></tr><tr><td class="">Timetable, curriculum, attendance, fees</td><td class="num">209</td><td class="num">209</td><td class="">Admin, Receptionist, anatomy.hod, kavya.nair, priya.deshpande, rahul.menon</td></tr><tr><td class="">Examinations (4 exams, full lifecycle and guard checks)</td><td class="num">96</td><td class="num">96</td><td class="">Admin (Exam Cell), Dr. Kavya Nair (Asst Prof), Dr. Nikhil Bhat (Tutor), Dr. Priya Deshpande (Asst Prof), Dr. Rahul Menon (Asst Prof), Invigilator, Principal, Prof. A. Kulkarni (HOD OMFS), Prof. L. Narayanan (HOD Anatomy), Student (Ananya Iyer), Vice Principal</td></tr><tr><td class="">Library and hostel</td><td class="num">137</td><td class="num">137</td><td class="">Guard, Librarian, Warden</td></tr><tr><td class="">Staff attendance, leave, loans, payroll, separation</td><td class="num">69</td><td class="num">69</td><td class="">Admin (HR), Dr. Kavya Nair, Librarian, Principal, Receptionist, guard, kavya.nair</td></tr><tr><td class="">Store and inventory</td><td class="num">60</td><td class="num">60</td><td class="">Admin (Store), Super Admin</td></tr></tbody></table></div></div>
+    </section>
+    <section class="module" id="accounts">
+      <div class="module-head">
+        <span class="module-n">07</span>
+        <div class="module-head-text"><h2>Test accounts</h2><p class="module-summary">One or more logins per role. These are demo passwords for the local database only.</p></div>
+        <span class="pill pill-info">15 logins</span>
+      </div>
+      <div class="module-body single"><div class="steps-col"><table class="t"><thead><tr><th class="">Role</th><th class="">Login</th><th class="">Password</th><th class="">Person</th></tr></thead><tbody><tr><td class="">Super Admin</td><td class=""><span class="mono">superadmin@dentalcollege.edu</span></td><td class=""><span class="mono">SuperAdmin@123</span></td><td class="">System owner</td></tr><tr><td class="">Admin</td><td class=""><span class="mono">admin@dentalcollege.edu</span></td><td class=""><span class="mono">Admin@123</span></td><td class="">Ramesh Shenoy — Registrar (exam cell, HR, store)</td></tr><tr><td class="">Principal</td><td class=""><span class="mono">principal@dentalcollege.edu</span></td><td class=""><span class="mono">Professor@123</span></td><td class="">Dr. Meera Raghavan</td></tr><tr><td class="">Vice Principal</td><td class=""><span class="mono">viceprincipal@dentalcollege.edu</span></td><td class=""><span class="mono">Professor@123</span></td><td class="">Dr. Sanjay Hegde</td></tr><tr><td class="">Professor</td><td class=""><span class="mono">omfs.hod@dentalcollege.edu</span></td><td class=""><span class="mono">Professor@123</span></td><td class="">Dr. Arvind Kulkarni — HOD OMFS (also anatomy.hod@)</td></tr><tr><td class="">Assistant Professor</td><td class=""><span class="mono">kavya.nair@dentalcollege.edu</span></td><td class=""><span class="mono">Professor@123</span></td><td class="">Dr. Kavya Nair (also rahul.menon@, priya.deshpande@)</td></tr><tr><td class="">Tutor</td><td class=""><span class="mono">nikhil.bhat@dentalcollege.edu</span></td><td class=""><span class="mono">Professor@123</span></td><td class="">Dr. Nikhil Bhat</td></tr><tr><td class="">Student</td><td class=""><span class="mono">ananya.iyer@student.dentalcollege.edu</span></td><td class=""><span class="mono">Student@123</span></td><td class="">Ananya Iyer, BDS I (all 18 seeded students use this password)</td></tr><tr><td class="">Student</td><td class=""><span class="mono">arjun.prabhu@student.dentalcollege.edu</span></td><td class=""><span class="mono">Student@123</span></td><td class="">Arjun Prabhu, BDS II</td></tr><tr><td class="">Student (new, via UI)</td><td class=""><span class="mono">riya.mathew@student.dentalcollege.edu</span></td><td class=""><span class="mono">Riya@2026</span></td><td class="">Riya Mathew, BDS I: admitted and set her own password in the test</td></tr><tr><td class="">Librarian</td><td class=""><span class="mono">librarian@dentalcollege.edu</span></td><td class=""><span class="mono">Staff@123</span></td><td class="">Shobha Patil</td></tr><tr><td class="">Warden</td><td class=""><span class="mono">warden@dentalcollege.edu</span></td><td class=""><span class="mono">Staff@123</span></td><td class="">Venkatesh Gowda</td></tr><tr><td class="">Receptionist</td><td class=""><span class="mono">reception@dentalcollege.edu</span></td><td class=""><span class="mono">Staff@123</span></td><td class="">Divya Rao</td></tr><tr><td class="">Guard</td><td class=""><span class="mono">guard@dentalcollege.edu</span></td><td class=""><span class="mono">Staff@123</span></td><td class="">Manjunath K</td></tr><tr><td class="">Invigilator</td><td class=""><span class="mono">invigilator@dentalcollege.edu</span></td><td class=""><span class="mono">Staff@123</span></td><td class="">Suresh Iyengar</td></tr></tbody></table></div></div>
+    </section>
+    <section class="module" id="limits">
+      <div class="module-head">
+        <span class="module-n">08</span>
+        <div class="module-head-text"><h2>Known limitations and recommendations</h2><p class="module-summary">Not changed in this round, either because they need a design decision or a schema migration.</p></div>
+        <span class="pill pill-info">5 items</span>
+      </div>
+      <div class="module-body single"><div class="steps-col prose"><ul><li>Payroll does not pro-rate salary for absence or loss-of-pay days: every employee is paid the full month. The code comment says it should, but it does not yet.</li><li>A password change on first login is not enforced. Users can now change their password, but forcing it needs a new database column (a migration).</li><li>Assistant Professors hold <span class="mono">exams:verify</span>, so they could verify papers they marked themselves. Recommend removing that permission or blocking self-verification.</li><li>Syllabus coverage can be logged only through the API. No screen offers it yet (the curriculum list does show coverage %).</li><li>The Guard role can read hostel fee records (it holds <span class="mono">hostel:read</span>). Consider a narrower gate-only permission.</li></ul></div></div>
+    </section>
+    <section class="module" id="rerun">
+      <div class="module-head">
+        <span class="module-n">09</span>
+        <div class="module-head-text"><h2>How to rerun</h2><p class="module-summary">The data and tests are scripted, so the same results can be reproduced.</p></div>
+        <span class="pill pill-info">Scripts</span>
+      </div>
+      
+      <div class="module-body single"><div class="steps-col prose">
+        <p><b>Rebuild the data</b> (deletes everything in the configured database; the API must be running): <span class="mono">cd cmsapi &amp;&amp; venv\Scripts\python scripts\demo_seed\run_all.py --yes</span></p>
+        <p><b>Role API sweep:</b> <span class="mono">python scripts\demo_seed\t1_api_sweep.py</span></p>
+        <p><b>UI tests</b> (frontend running): <span class="mono">cd cms-testing &amp;&amp; npx tsx scripts/regression/t2_ui_roles.mts</span> and <span class="mono">npx tsx scripts/regression/t3_journey.mts</span></p>
+      </div></div>
+    </section>
+    <div class="footer">
+      <p class="note">All people, the institution and the contact details are fictional. Results are from the final run on the local environment, after all fixes.</p>
+      <p class="signoff">CMS Test Report · v1.0<br>December 2026</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

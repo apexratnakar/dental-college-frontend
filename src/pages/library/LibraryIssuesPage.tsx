@@ -52,7 +52,6 @@ function ReturnModal({
     resolver: zodResolver(returnSchema),
     defaultValues: {
       return_date: new Date().toISOString().slice(0, 10),
-      fine_amount: issue.days_overdue ? Math.max(0, issue.days_overdue * 2) : undefined,
       condition_on_return: 'good',
     },
   });
@@ -130,15 +129,15 @@ function ReturnModal({
               type="number"
               step="0.01"
               min="0"
-              {...register('fine_amount', { valueAsNumber: true })}
+              {...register('fine_amount', { setValueAs: (v) => (v === '' || v == null ? null : Number(v)) })}
               className="input w-full"
-              placeholder="0.00"
+              placeholder="Calculated from fine rules"
             />
-            {issue.days_overdue && (
-              <p className="text-xs text-amber-600 mt-1">
-                Suggested: ₹{(issue.days_overdue * 2).toFixed(2)} (₹2/day × {issue.days_overdue} days)
-              </p>
-            )}
+            <p className="text-xs text-slate-500 mt-1">
+              {issue.days_overdue
+                ? `${issue.days_overdue} day(s) overdue. Leave blank to charge the fine from the active fine rules, or enter an amount (0 to waive).`
+                : 'Leave blank to apply the fine rules if the book is overdue.'}
+            </p>
           </div>
 
           <div>

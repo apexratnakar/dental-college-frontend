@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, CheckCircle2, XCircle, ChevronRight } from 'lucide-react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../app/store';
 import { admissionsApi, sectionsApi } from '../../services/api';
 import { Spinner } from '../../components/common/Spinner';
 import { getErrorMessage } from '../../types';
@@ -88,7 +90,7 @@ function CredentialsModal({
         </div>
 
         <p className="mx-6 mt-4 rounded-lg bg-amber-50 px-4 py-3 text-xs text-amber-700">
-          The student must change their password on first login. Save these credentials before closing.
+          Save these credentials before closing — the temporary password is not shown again. Ask the student to set their own password after first sign-in (user menu → Change Password).
         </p>
 
         <div className="flex justify-end gap-2 px-6 py-4">
@@ -151,12 +153,14 @@ function RejectModal({
 function ApproveModal({
   courseId,
   sessionId,
+  yearOfStudy,
   onConfirm,
   onCancel,
   isLoading,
 }: {
   courseId: number;
   sessionId: number;
+  yearOfStudy: number;
   onConfirm: (sectionId?: number) => void;
   onCancel: () => void;
   isLoading: boolean;
@@ -167,7 +171,8 @@ function ApproveModal({
     queryKey: ['sections', courseId, sessionId],
     queryFn: async () => {
       const { data } = await sectionsApi.list({ course_id: courseId, session_id: sessionId, per_page: 100 });
-      return data.items as Section[];
+      // Only sections of the year the applicant is joining (Year 1 "A" and Year 2 "A" share a name).
+      return (data.items as Section[]).filter((s) => !s.year_of_study || s.year_of_study === yearOfStudy);
     },
   });
 
@@ -186,7 +191,7 @@ function ApproveModal({
           <option value="">No section</option>
           {sections?.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
+              Year {s.year_of_study ?? yearOfStudy} – Section {s.name}
             </option>
           ))}
         </select>
@@ -227,6 +232,7 @@ export function AdmissionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const perms = useSelector((st: RootState) => st.auth.user?.permissions ?? []);
 
   const [showReject, setShowReject] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
@@ -284,12 +290,13 @@ export function AdmissionDetailPage() {
     );
   }
 
+  // Show only the actions this user's role can perform (the API checks the same).
   const nextStatus = NEXT_STATUS[admission.status];
-  const canAdvance = !!nextStatus;
-  const canReject = !['admitted', 'rejected'].includes(admission.status);
+  const canAdvance = !!nextStatus && perms.includes('admissions:update');
+  const canReject = !['admitted', 'rejected'].includes(admission.status) && perms.includes('admissions:update');
   const canAdmit = ['approved', 'counselled', 'documents_verified', 'merit_listed'].includes(
     admission.status,
-  );
+  ) && perms.includes('admissions:approve');
 
   return (
     <div>
@@ -554,6 +561,7 @@ export function AdmissionDetailPage() {
         <ApproveModal
           courseId={admission.course_id}
           sessionId={admission.session_id}
+          yearOfStudy={admission.year_of_study}
           onConfirm={(sectionId) => approveMutation.mutate(sectionId)}
           onCancel={() => setShowApprove(false)}
           isLoading={approveMutation.isPending}

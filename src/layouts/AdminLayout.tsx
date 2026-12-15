@@ -15,7 +15,9 @@ import {
   Maximize2,
   Minimize2,
   Settings,
+  KeyRound,
 } from 'lucide-react';
+import { ChangePasswordModal } from '../components/modals/ChangePasswordModal';
 import { cn } from '../utils';
 import { useAuth } from '../hooks/useAuth';
 import { authApi, tokenStorage } from '../services/api';
@@ -317,6 +319,7 @@ export function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [navSearch, setNavSearch] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -494,6 +497,13 @@ export function AdminLayout() {
                         <User className="h-4 w-4 text-slate-400" />
                         My Profile
                       </button>
+                      <button
+                        className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                        onClick={() => { setUserMenuOpen(false); setShowChangePassword(true); }}
+                      >
+                        <KeyRound className="h-4 w-4 text-slate-400" />
+                        Change Password
+                      </button>
                       {canAccess(user, ACCESS.orgSettings) && (
                         <button
                           className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
@@ -521,6 +531,9 @@ export function AdminLayout() {
         </header>
 
         <ImpersonationBanner userName={user?.full_name} />
+        {showChangePassword && (
+          <ChangePasswordModal onClose={() => setShowChangePassword(false)} onChanged={handleLogout} />
+        )}
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-6">

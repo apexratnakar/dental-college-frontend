@@ -11,8 +11,11 @@ import {
 import { examsApi, subjectsApi, sectionsApi } from '../../services/api';
 import { Spinner } from '../../components/common/Spinner';
 import { ConfirmModal } from '../../components/modals/ConfirmModal';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../app/store';
 import { getErrorMessage } from '../../types';
 import type {
+  MarksStatus,
   Exam, ExamSubjectSchedule, StudentMarkEntry, StudentExamResult,
   Subject, Section, PaginatedResponse, MarkComponent,
   ExamRegistration, VerificationRecord, CorrectionRecord,
@@ -31,6 +34,47 @@ const GRADE_COLORS: Record<string, string> = {
   'D': 'bg-yellow-100 text-yellow-700',
   'F': 'bg-red-100 text-red-700',
 };
+
+// ── Marks workflow helpers ─────────────────────────────────────────────────────
+
+const STAGE_LABEL: Record<MarksStatus, string> = {
+  pending: 'Marks entry',
+  faculty_submitted: 'Submitted · awaiting HOD',
+  hod_verified: 'HOD verified · awaiting exam cell',
+  hod_rejected: 'Returned by HOD',
+  exam_cell_approved: 'Approved by exam cell',
+  exam_cell_rejected: 'Returned by exam cell',
+};
+const STAGE_COLOR: Record<MarksStatus, string> = {
+  pending: 'bg-slate-100 text-slate-600',
+  faculty_submitted: 'bg-blue-100 text-blue-700',
+  hod_verified: 'bg-indigo-100 text-indigo-700',
+  hod_rejected: 'bg-red-100 text-red-700',
+  exam_cell_approved: 'bg-green-100 text-green-700',
+  exam_cell_rejected: 'bg-red-100 text-red-700',
+};
+const EDITABLE_STAGES: MarksStatus[] = ['pending', 'hod_rejected', 'exam_cell_rejected'];
+
+function StageBadge({ stage }: { stage?: MarksStatus }) {
+  const s = stage ?? 'pending';
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STAGE_COLOR[s]}`}>{STAGE_LABEL[s]}</span>;
+}
+
+function usePerms() {
+  const user = useSelector((s: RootState) => s.auth.user);
+  const granted = user?.permissions ?? [];
+  return (p: string) => granted.includes(p);
+}
+
+function ErrorNote({ error }: { error: unknown }) {
+  if (!error) return null;
+  return (
+    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+      <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+      <span>{getErrorMessage(error)}</span>
+    </div>
+  );
+}
 
 // ── Add schedule form ──────────────────────────────────────────────────────────
 
@@ -324,7 +368,22 @@ function RegistrationsTab({ exam }: { exam: Exam }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['exam-registrations', exam.id] }),
   });
 
+  const can = usePerms();
+  const [notice, setNotice] = useState('');
+  const [admitError, setAdmitError] = useState('');
+  const registerAll = useMutation({
+    // An empty list registers every active student of the exam's course and year.
+    mutationFn: () => examsApi.bulkRegister(exam.id, []),
+    onSuccess: ({ data }) => {
+      setNotice((data as { detail: string }).detail);
+      qc.invalidateQueries({ queryKey: ['exam-registrations', exam.id] });
+      qc.invalidateQueries({ queryKey: ['marks'] });
+      qc.invalidateQueries({ queryKey: ['component-marks'] });
+    },
+  });
+
   const downloadAdmitCard = (studentId: number) => {
+    setAdmitError('');
     examsApi.downloadAdmitCard(exam.id, studentId).then(({ data }) => {
       const url = URL.createObjectURL(new Blob([data as BlobPart], { type: 'application/pdf' }));
       const a = document.createElement('a');
@@ -332,16 +391,39 @@ function RegistrationsTab({ exam }: { exam: Exam }) {
       a.download = `admit_card_${studentId}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+    }).catch(async (err) => {
+      const blob = err?.response?.data;
+      let msg = '';
+      if (blob instanceof Blob) {
+        try { msg = JSON.parse(await blob.text()).detail; } catch { /* not JSON */ }
+      }
+      setAdmitError(msg || getErrorMessage(err));
     });
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-slate-600">
           {data?.length ?? 0} student(s) registered
+          <span className="block text-xs text-slate-400">
+            Only registered, eligible students appear in marks entry and results.
+          </span>
         </p>
+        {can('exams:register') && exam.status !== 'published' && (
+          <button
+            onClick={() => { setNotice(''); registerAll.mutate(); }}
+            disabled={registerAll.isPending}
+            className="btn-primary flex items-center gap-1.5 text-sm"
+          >
+            <UserCheck className="h-4 w-4" />
+            {registerAll.isPending ? 'Registering…' : 'Bulk Register Students'}
+          </button>
+        )}
       </div>
+      {notice && <p className="text-sm font-medium text-green-600">{notice}</p>}
+      <ErrorNote error={registerAll.error || toggleEligibility.error} />
+      {admitError && <ErrorNote error={new Error(admitError)} />}
 
       {isLoading ? (
         <div className="flex justify-center py-12"><Spinner /></div>
@@ -413,6 +495,15 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
 
   const selectedSchedule = exam.schedules.find((s) => s.id === selectedScheduleId);
   const useComponents = (selectedSchedule?.has_components ?? false) && (selectedSchedule?.components?.length ?? 0) > 0;
+  const can = usePerms();
+  const stage: MarksStatus = selectedSchedule?.marks_status ?? 'pending';
+  const lockReason =
+    !can('exams:marks_entry') ? 'You can view marks but not enter them.'
+    : exam.status === 'draft' ? 'Open the exam before entering marks.'
+    : exam.status === 'published' ? 'Results are published. Use a correction request to change a mark.'
+    : !EDITABLE_STAGES.includes(stage) ? 'Marks are submitted for verification and locked. They unlock only if the HOD or exam cell returns them.'
+    : '';
+  const locked = !!lockReason;
 
   const { data: marks, isLoading: marksLoading } = useQuery({
     queryKey: ['marks', selectedScheduleId],
@@ -487,12 +578,20 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
   });
 
   const submitMutation = useMutation({
-    mutationFn: () => examsApi.submitMarks(selectedScheduleId!),
+    // Save what is on screen first so nothing typed is lost, then submit.
+    mutationFn: async () => {
+      if (useComponents) await saveComponentsMutation.mutateAsync();
+      else await saveLegacyMutation.mutateAsync();
+      return examsApi.submitMarks(selectedScheduleId!);
+    },
     onSuccess: () => {
-      setSubmitMsg('Marks submitted for verification.');
+      setSaved(false);
+      setSubmitMsg('Marks submitted to the HOD for verification.');
+      qc.invalidateQueries({ queryKey: ['exam', String(exam.id)] });
       setTimeout(() => setSubmitMsg(''), 4000);
     },
   });
+  const actionError = saveLegacyMutation.error || saveComponentsMutation.error || submitMutation.error;
 
   const isLoading = useComponents ? compLoading : marksLoading;
 
@@ -515,7 +614,12 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
         {selectedSchedule && !useComponents && (
           <span className="text-xs text-slate-500">Max: {selectedSchedule.max_marks} | Pass: {selectedSchedule.passing_marks}</span>
         )}
+        {selectedSchedule && <StageBadge stage={stage} />}
       </div>
+      {lockReason && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{lockReason}</p>
+      )}
+      <ErrorNote error={actionError} />
 
       {!selectedScheduleId ? (
         <div className="py-12 text-center text-sm text-slate-400">Select a subject</div>
@@ -561,6 +665,7 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                                     ...prev,
                                     [key]: { ...prev[key], absent: e.target.checked },
                                   }))}
+                                  disabled={locked}
                                   className="mr-1 h-3 w-3"
                                 />
                                 AB
@@ -568,7 +673,7 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                               <input
                                 type="number"
                                 value={local.absent ? '' : local.marks}
-                                disabled={local.absent}
+                                disabled={locked || local.absent}
                                 min={0} max={comp.max_marks} step="0.5"
                                 onChange={(e) => setComponentMarks((prev) => ({
                                   ...prev,
@@ -592,11 +697,11 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                 {submitMsg && <span className="text-sm text-blue-600 font-medium">{submitMsg}</span>}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => saveComponentsMutation.mutate()} disabled={saveComponentsMutation.isPending} className="btn-primary flex items-center gap-2">
+                <button onClick={() => saveComponentsMutation.mutate()} disabled={locked || saveComponentsMutation.isPending} className="btn-primary flex items-center gap-2">
                   <Save className="h-4 w-4" />
                   {saveComponentsMutation.isPending ? 'Saving…' : 'Save'}
                 </button>
-                <button onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending} className="btn-secondary flex items-center gap-2">
+                <button onClick={() => submitMutation.mutate()} disabled={locked || submitMutation.isPending} className="btn-secondary flex items-center gap-2">
                   <Send className="h-4 w-4" />
                   {submitMutation.isPending ? 'Submitting…' : 'Submit for Verification'}
                 </button>
@@ -636,6 +741,7 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                             type="checkbox"
                             checked={local.absent}
                             onChange={(e) => setLocalMarks((prev) => ({ ...prev, [m.student_id]: { ...prev[m.student_id], absent: e.target.checked } }))}
+                            disabled={locked}
                             className="h-4 w-4 rounded"
                           />
                         </td>
@@ -643,7 +749,7 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                           <input
                             type="number"
                             value={local.absent ? '' : local.marks}
-                            disabled={local.absent}
+                            disabled={locked || local.absent}
                             min={0} max={selectedSchedule?.max_marks} step="0.5"
                             onChange={(e) => setLocalMarks((prev) => ({ ...prev, [m.student_id]: { ...prev[m.student_id], marks: e.target.value } }))}
                             className="input-field w-28 text-sm disabled:bg-slate-100 disabled:text-slate-400"
@@ -662,11 +768,11 @@ function MarksEntryTab({ exam }: { exam: Exam }) {
                 {submitMsg && <span className="text-sm text-blue-600 font-medium">{submitMsg}</span>}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => saveLegacyMutation.mutate()} disabled={saveLegacyMutation.isPending} className="btn-primary flex items-center gap-2">
+                <button onClick={() => saveLegacyMutation.mutate()} disabled={locked || saveLegacyMutation.isPending} className="btn-primary flex items-center gap-2">
                   <Save className="h-4 w-4" />
                   {saveLegacyMutation.isPending ? 'Saving…' : 'Save Marks'}
                 </button>
-                <button onClick={() => submitMutation.mutate()} disabled={submitMutation.isPending} className="btn-secondary flex items-center gap-2">
+                <button onClick={() => submitMutation.mutate()} disabled={locked || submitMutation.isPending} className="btn-secondary flex items-center gap-2">
                   <Send className="h-4 w-4" />
                   {submitMutation.isPending ? 'Submitting…' : 'Submit for Verification'}
                 </button>
@@ -698,22 +804,29 @@ function VerificationTab({ exam }: { exam: Exam }) {
     },
   });
 
+  const can = usePerms();
+  const stage: MarksStatus = exam.schedules.find((s) => s.id === selectedScheduleId)?.marks_status ?? 'pending';
+  const examLive = exam.status === 'open' || exam.status === 'closed';
+  const hodReady = examLive && stage === 'faculty_submitted';
+  const cellReady = examLive && stage === 'hod_verified';
+
+  const afterDecision = (text: string) => {
+    qc.invalidateQueries({ queryKey: ['verification', selectedScheduleId] });
+    qc.invalidateQueries({ queryKey: ['exam', String(exam.id)] });
+    setRemarks('');
+    setMsg(text); setTimeout(() => setMsg(''), 3000);
+  };
+
   const hodMutation = useMutation({
     mutationFn: (action: 'approve' | 'reject') =>
       examsApi.hodVerify(selectedScheduleId!, { action, remarks: remarks || undefined }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['verification', selectedScheduleId] });
-      setMsg('HOD verification recorded.'); setTimeout(() => setMsg(''), 3000);
-    },
+    onSuccess: (_d, action) => afterDecision(action === 'approve' ? 'HOD verified the marks.' : 'Marks returned to the faculty.'),
   });
 
   const examCellMutation = useMutation({
     mutationFn: (action: 'approve' | 'reject') =>
       examsApi.examCellApprove(selectedScheduleId!, { action, remarks: remarks || undefined }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['verification', selectedScheduleId] });
-      setMsg('Exam Cell decision recorded.'); setTimeout(() => setMsg(''), 3000);
-    },
+    onSuccess: (_d, action) => afterDecision(action === 'approve' ? 'Exam cell approved the marks.' : 'Marks returned to the faculty.'),
   });
 
   const verif = (level: string) => verifications?.find((v) => v.level === level);
@@ -734,7 +847,11 @@ function VerificationTab({ exam }: { exam: Exam }) {
         <select value={selectedScheduleId ?? ''} onChange={(e) => setSelectedScheduleId(Number(e.target.value))} className="input-field text-sm">
           {exam.schedules.map((s) => <option key={s.id} value={s.id}>{s.subject_code} — {s.subject_name}</option>)}
         </select>
+        {selectedScheduleId && <StageBadge stage={stage} />}
       </div>
+      <p className="text-xs text-slate-500">
+        Order: faculty submits marks → HOD verifies → exam cell approves. Returning marks needs a reason and unlocks them for the faculty.
+      </p>
 
       {!selectedScheduleId ? null : isLoading ? (
         <div className="flex justify-center py-12"><Spinner /></div>
@@ -776,19 +893,31 @@ function VerificationTab({ exam }: { exam: Exam }) {
               <input value={remarks} onChange={(e) => setRemarks(e.target.value)} className="input-field mt-1 w-full text-sm" placeholder="Optional remarks…" />
             </div>
             {msg && <p className="text-sm text-green-600 font-medium">{msg}</p>}
+            <ErrorNote error={hodMutation.error || examCellMutation.error} />
+            {!hodReady && !cellReady && (
+              <p className="text-sm text-slate-500">
+                {stage === 'exam_cell_approved' ? 'This paper is fully approved.'
+                  : EDITABLE_STAGES.includes(stage) ? 'Waiting for the faculty to submit marks.'
+                  : 'No action available at this stage.'}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
+              {can('exams:verify') && hodReady && (<>
               <button onClick={() => hodMutation.mutate('approve')} disabled={hodMutation.isPending} className="btn-primary text-sm flex items-center gap-1.5">
                 <UserCheck className="h-3.5 w-3.5" /> HOD Approve
               </button>
               <button onClick={() => hodMutation.mutate('reject')} disabled={hodMutation.isPending} className="btn-secondary text-sm flex items-center gap-1.5">
                 <XCircle className="h-3.5 w-3.5 text-red-500" /> HOD Reject
               </button>
+              </>)}
+              {can('exams:result_publish') && cellReady && (<>
               <button onClick={() => examCellMutation.mutate('approve')} disabled={examCellMutation.isPending} className="btn-primary text-sm flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700">
                 <CheckCircle className="h-3.5 w-3.5" /> Exam Cell Approve
               </button>
               <button onClick={() => examCellMutation.mutate('reject')} disabled={examCellMutation.isPending} className="btn-secondary text-sm flex items-center gap-1.5">
                 <XCircle className="h-3.5 w-3.5 text-red-500" /> Exam Cell Reject
               </button>
+              </>)}
             </div>
           </div>
         </div>
@@ -799,8 +928,77 @@ function VerificationTab({ exam }: { exam: Exam }) {
 
 // ── Corrections tab ───────────────────────────────────────────────────────────
 
+function CorrectionRequestForm({ exam, onDone }: { exam: Exam; onDone: () => void }) {
+  // Only papers whose marks are locked (submitted or later) need a correction;
+  // editable papers are changed directly in Marks Entry.
+  const papers = exam.schedules.filter((s) => exam.status === 'published' || !EDITABLE_STAGES.includes(s.marks_status ?? 'pending'));
+  const [scheduleId, setScheduleId] = useState<number | null>(papers[0]?.id ?? null);
+  const [studentId, setStudentId] = useState<number | null>(null);
+  const [componentId, setComponentId] = useState<number | ''>('');
+  const [newMarks, setNewMarks] = useState('');
+  const [reason, setReason] = useState('');
+  const [done, setDone] = useState('');
+  const paper = papers.find((s) => s.id === scheduleId);
+
+  const { data: marks } = useQuery({
+    queryKey: ['marks', scheduleId],
+    enabled: !!scheduleId,
+    queryFn: async () => (await examsApi.getMarks(scheduleId!)).data as StudentMarkEntry[],
+  });
+  const markRow = marks?.find((m) => m.student_id === studentId);
+
+  const submit = useMutation({
+    mutationFn: () => {
+      if (!markRow?.id) throw new Error('This student has no saved mark for the paper.');
+      if (paper?.components.length && !componentId) throw new Error('Choose the component to correct.');
+      return examsApi.requestCorrection(markRow.id, {
+        component_id: componentId ? Number(componentId) : undefined,
+        new_marks: Number(newMarks),
+        reason,
+      });
+    },
+    onSuccess: () => { setDone('Correction request sent for review.'); setNewMarks(''); setReason(''); onDone(); },
+  });
+
+  if (!papers.length) {
+    return <p className="text-sm text-slate-500">Corrections can be requested once a paper's marks have been submitted for verification.</p>;
+  }
+  return (
+    <div className="rounded-lg border border-slate-200 p-4 space-y-3">
+      <p className="text-sm font-semibold text-slate-700">Request a mark correction</p>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <select value={scheduleId ?? ''} onChange={(e) => { setScheduleId(Number(e.target.value)); setStudentId(null); setComponentId(''); }} className="input-field text-sm" aria-label="Paper">
+          {papers.map((s) => <option key={s.id} value={s.id}>{s.subject_code} — {s.subject_name}</option>)}
+        </select>
+        <select value={studentId ?? ''} onChange={(e) => setStudentId(Number(e.target.value) || null)} className="input-field text-sm" aria-label="Student">
+          <option value="">Student…</option>
+          {marks?.map((m) => <option key={m.student_id} value={m.student_id}>{m.student_name} ({m.is_absent ? 'AB' : m.marks_obtained ?? '—'})</option>)}
+        </select>
+        {paper?.components.length ? (
+          <select value={componentId} onChange={(e) => setComponentId(e.target.value ? Number(e.target.value) : '')} className="input-field text-sm" aria-label="Component">
+            <option value="">Component…</option>
+            {paper.components.map((c) => <option key={c.id} value={c.id}>{c.component_name} (/{c.max_marks})</option>)}
+          </select>
+        ) : <span className="self-center text-xs text-slate-400">Max {paper?.max_marks}</span>}
+        <input type="number" min={0} step="0.5" value={newMarks} onChange={(e) => setNewMarks(e.target.value)} className="input-field text-sm" placeholder="Corrected marks" />
+        <input value={reason} onChange={(e) => setReason(e.target.value)} className="input-field text-sm" placeholder="Reason (required)" />
+      </div>
+      <ErrorNote error={submit.error} />
+      {done && <p className="text-sm font-medium text-green-600">{done}</p>}
+      <button
+        onClick={() => { setDone(''); submit.mutate(); }}
+        disabled={submit.isPending || !studentId || newMarks === '' || !reason.trim()}
+        className="btn-primary text-sm flex items-center gap-1.5"
+      >
+        <Send className="h-3.5 w-3.5" /> {submit.isPending ? 'Sending…' : 'Send for Review'}
+      </button>
+    </div>
+  );
+}
+
 function CorrectionsTab({ exam }: { exam: Exam }) {
   const qc = useQueryClient();
+  const can = usePerms();
   const [filterStatus, setFilterStatus] = useState('pending');
   const [reviewNote, setReviewNote] = useState<Record<number, string>>({});
 
@@ -815,11 +1013,19 @@ function CorrectionsTab({ exam }: { exam: Exam }) {
   const reviewMutation = useMutation({
     mutationFn: ({ id, action }: { id: number; action: 'approve' | 'reject' }) =>
       examsApi.reviewCorrection(id, { action, review_note: reviewNote[id] || undefined }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['corrections', exam.id, filterStatus] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['corrections', exam.id] });
+      qc.invalidateQueries({ queryKey: ['marks'] });
+      qc.invalidateQueries({ queryKey: ['exam-results', exam.id] });
+    },
   });
 
   return (
     <div className="space-y-4">
+      {can('exams:marks_entry') && exam.status !== 'draft' && (
+        <CorrectionRequestForm exam={exam} onDone={() => qc.invalidateQueries({ queryKey: ['corrections', exam.id] })} />
+      )}
+      <ErrorNote error={reviewMutation.error} />
       <div className="flex items-center gap-3">
         <label className="text-sm font-medium text-slate-700">Status:</label>
         <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="input-field text-sm">
@@ -851,7 +1057,7 @@ function CorrectionsTab({ exam }: { exam: Exam }) {
                   {c.status}
                 </span>
               </div>
-              {c.status === 'pending' && (
+              {c.status === 'pending' && can('exams:result_publish') && (
                 <div className="mt-3 flex items-center gap-2">
                   <input
                     value={reviewNote[c.id] ?? ''}
@@ -929,6 +1135,9 @@ function ResultsTab({ exam }: { exam: Exam }) {
     },
   });
 
+  const can = usePerms();
+  const allApproved = exam.schedules.length > 0 && exam.schedules.every((s) => s.marks_status === 'exam_cell_approved');
+
   if (isLoading) return <div className="flex justify-center py-12"><Spinner /></div>;
   if (!results?.length) {
     return <div className="py-12 text-center text-sm text-slate-400">No results yet. Enter marks first.</div>;
@@ -944,12 +1153,17 @@ function ResultsTab({ exam }: { exam: Exam }) {
           <p className="text-sm text-red-700">{downloadError}</p>
         </div>
       )}
-      {exam.status === 'closed' && (
+      <ErrorNote error={publishMutation.error} />
+      {exam.status === 'closed' && can('exams:result_publish') && (
         <div className="flex items-center justify-between rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
-          <p className="text-sm text-amber-800">Review results below and publish when ready.</p>
+          <p className="text-sm text-amber-800">
+            {allApproved
+              ? 'All papers are approved by the exam cell. Review the results below and publish.'
+              : `Waiting for exam-cell approval of ${exam.schedules.filter((s) => s.marks_status !== 'exam_cell_approved').map((s) => s.subject_code).join(', ')}.`}
+          </p>
           <button
             onClick={() => publishMutation.mutate()}
-            disabled={publishMutation.isPending}
+            disabled={!allApproved || publishMutation.isPending}
             className="btn-primary flex items-center gap-2 text-sm"
           >
             <Send className="h-3.5 w-3.5" />

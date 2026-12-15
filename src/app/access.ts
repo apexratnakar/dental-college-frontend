@@ -45,7 +45,9 @@ export const ACCESS = {
   subjects:     any('subjects:create', 'subjects:update'),
 
   // People — admissions:read marks academic administration (Admin, Principal, VP)
-  faculty:      any('faculty:create', 'faculty:update', 'admissions:read'),
+  // curriculum:assign (Admin, Principal, VP) rather than admissions:read, which the
+  // front office also holds but without faculty:read — the page would only 403.
+  faculty:      any('faculty:create', 'faculty:update', 'curriculum:assign'),
   students:     any('students:update', 'attendance:mark', 'admissions:read'),
   admissions:   any('admissions:read'),
 
